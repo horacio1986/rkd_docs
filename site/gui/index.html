@@ -1254,7 +1254,17 @@ is closed for WebSockets. Three consequences worth knowing:</p>
 <p><img alt="Dashboard screen" src="../img/gui-dashboard-en.png" /></p>
 <p>The project at a glance: Odoo version, edition, PostgreSQL version, web port and Gitman shown as
 compact pills, then the service table, then the quick actions (<strong>Start All</strong>, <strong>Restart</strong>, <strong>Stop</strong>,
-<strong>Build</strong>, <strong>Down</strong>).</p>
+<strong>Build</strong>, <strong>Rebuild</strong>, <strong>Down</strong>).</p>
+<blockquote>
+<p><strong>Build and Rebuild are not the same thing (3.17).</strong> <strong>Build</strong> only builds the image — the running
+containers keep serving the previous one. <strong>Rebuild</strong> is <code>docker compose up -d --build</code>: it builds
+the image <em>and</em> recreates the containers with it, which is what <code>rkd build --rebuild</code> does from the
+terminal. Until 3.17 the screen offered only one button, it ran a plain <code>docker compose build</code>, and
+it reported <code>build completed</code> while Odoo went on serving the old image.</p>
+<p>Both now stream their output live, and a module <strong>Update</strong> and a <strong>Rebuild</strong> refuse to run at the
+same time — each tells you the other is in progress rather than interrupting it. Starting,
+restarting or rebuilding from here syncs the <code>addons_path</code> first, exactly as the CLI does.</p>
+</blockquote>
 <p>The screen shows a single primary action depending on state: <strong>Open Odoo</strong> in the top bar when the
 Odoo container is running, <strong>Start All</strong> on the screen itself when it is not.</p>
 <h3 id="setup">Setup</h3>
@@ -1285,8 +1295,17 @@ buttons; logs stream live over a WebSocket.</p>
   <strong>Update</strong> button per module runs the update with a live log.</li>
 <li>Nested modules are found too: <code>oca/web_responsive</code> in the screenshot lives in a subdirectory, and
   since 3.5 Rocketdoo adds that subdirectory to Odoo's <code>addons_path</code> so it is actually reachable.</li>
-<li><strong>External repos (Gitman)</strong> — read and edit <code>gitman.yaml</code> and trigger a Docker rebuild.</li>
+<li><strong>External repos (Gitman)</strong> — read and edit <code>gitman.yaml</code> and trigger a Docker rebuild, now with a
+  live log instead of a silent request.</li>
 </ul>
+<blockquote>
+<p><strong>Saving here does the whole job since 3.17.</strong> It writes <code>gitman.yaml</code>, syncs the Gitman block of
+the <code>addons_path</code> — adding what it clones and removing what is gone — and repairs a <code>Dockerfile</code>
+that does not run <code>gitman install</code>, reporting what it changed. Until 3.17 it wrote the file and
+nothing else, so the repository was cloned and Odoo never saw it. If the <code>Dockerfile</code> was edited by
+hand it says so rather than guessing, and names the two lines to add. See
+<a href="../command/#third-party-repos-rkd-gitman">Third-party repos</a>.</p>
+</blockquote>
 <h3 id="instances">Instances</h3>
 <p><img alt="Instances screen" src="../img/gui-instances-en.png" /></p>
 <p>A card per environment configured in <code>.rkd/instance.yaml</code> (stage, prod) with host, domain, Odoo
@@ -1344,7 +1363,8 @@ not a guess.</p>
 <li>Log streaming uses WebSockets; keep the tab open while you follow logs.</li>
 <li>No internet access is needed: everything runs locally.</li>
 <li>Changes made from the GUI (Mailpit, Traefik, Gitman) land in your project files right away
-  (<code>docker-compose.yaml</code>, <code>odoo.conf</code>, <code>gitman.yaml</code>, <code>.rkd/traefik.yaml</code>).</li>
+  (<code>docker-compose.yaml</code>, <code>odoo.conf</code>, <code>gitman.yaml</code>, <code>Dockerfile</code>, <code>.rkd/traefik.yaml</code>). For Gitman
+  and <code>odoo.conf</code> that has only been true since 3.17.</li>
 <li><strong>Since 3.2</strong> the API only accepts browser requests from the GUI's own origin — the host and port
   it was started on, so <code>--port</code> and <code>--host</code> keep working. Earlier versions accepted any origin:
   while <code>rkd gui</code> was running, any page you visited could list your filesystem and stop your

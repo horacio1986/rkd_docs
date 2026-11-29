@@ -29,6 +29,19 @@ Therefore, the Odoo developer must always create or clone the module they want t
 
 ## Deployment Commands:
 
+Five of the six subcommands also exist as a top-level alias, which is what `rkd --help` lists:
+
+| Subcommand | Alias | What it does |
+|---|---|---|
+| `rkd deploy init [-f/--force]` | `rkd deploy-init` | Create `.rkd/deploy.yaml` through the wizard |
+| `rkd deploy config [-e/--edit]` | `rkd deploy-config` | Show the configuration, or open it in your editor |
+| `rkd deploy targets` | — | List the configured targets with their status |
+| `rkd deploy list-modules [-p PATH] [-a/--all]` | `rkd deploy-list` | List the modules found under `addons/` |
+| `rkd deploy validate [-p PATH]` | `rkd deploy-validate` | Validate the modules before sending them |
+| `rkd deploy run -t NAME [-m MOD]… [--dry-run] [--skip-backup] [--skip-validation] [-y/--yes]` | `rkd deploy-run` | Deploy to a target |
+
+Note the alias of `list-modules` is `deploy-list`, not `deploy-list-modules`.
+
 ~~~
 rkd deploy --help
 ~~~

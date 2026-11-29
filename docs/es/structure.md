@@ -72,6 +72,13 @@ De todos modos, no te preocupes, ya que normalmente no será necesario modificar
 | `.rkd/traefik.yaml` | La configuración del proxy inverso local que escribe `rkd traefik on`. |
 | `.rkd/secrets/` | Credenciales generadas — **nunca compartas este directorio.** |
 
+Hay dos archivos en la raíz del proyecto que vale nombrar aparte:
+
+| Archivo | Para qué es |
+|---|---|
+| `requirements.txt` | Los paquetes Python que necesitan tus propios módulos (3.16). Es opcional, y se instala en todos los lugares donde Rocketdoo construye Odoo — en local y en el VPS. Ver [Dependencias del proyecto](command.md#dependencias-del-proyecto-requirementstxt). |
+| `gitman.yaml` | Los repositorios Odoo externos que el proyecto trae. Ver [Repos de terceros](command.md#repos-de-terceros-rkd-gitman). |
+
 `rkd scaffold` agrega cinco de esas rutas al `.gitignore` —`.rkd/secrets/`, `.rkd/instance.yaml`,
 `.rkd/deploy.yaml`, `.rkd/deploy_backups/` y `.rkd/deploy.log`— y `rkd info` imprime un panel
 **Secrets at risk** cuando falta esa cobertura. Ojo que `.rkd/traefik.yaml` *no* está entre ellas: no
@@ -95,10 +102,18 @@ editan.
 > `addons/oca/web_responsive` era invisible salvo que ese subdirectorio estuviera listado
 > explícitamente.
 
-`rkd up`, `rkd restart`, `rkd build --rebuild` y `rkd ci prepare` ahora mantienen el path al día con
-lo que realmente hay bajo `addons/`, y `rkd info` avisa cuando el path quedó viejo, sin escribirlo.
-Las entradas que no son de Rocketdoo —la de Odoo por defecto, `enterprise`, el `external_addons` de
-gitman, cualquier ruta que hayas agregado— se conservan tal cual, en orden.
+`rkd up`, `rkd restart`, `rkd build --rebuild` y `rkd ci prepare` mantienen el path al día con lo que
+realmente hay bajo `addons/`, y `rkd info` avisa cuando el path quedó viejo, sin escribirlo. Las
+entradas que no son de Rocketdoo —la de Odoo por defecto, `enterprise`, cualquier ruta que hayas
+agregado— se conservan tal cual, en orden. El **Iniciar**, el **Reiniciar** y el **Reconstruir** de
+la GUI hacen lo mismo, desde la 3.17: hasta entonces el botón que la interfaz usaba de verdad iba por
+otro camino, que no sincronizaba.
+
+> **Las rutas de Gitman son la excepción desde la 3.17.** Guardar Gitman —con `rkd gitman init`,
+> `rkd init` o desde la GUI— sincroniza su bloque del `addons_path` en las dos direcciones: agrega los repositorios que clona y saca los que ya no están. Una ruta que hayas
+> agregado a mano directamente bajo la raíz de Gitman se ve igual que un resto viejo y se va con
+> ellos. Las rutas más profundas que esa raíz no se tocan. Ver
+> [Repos de terceros](command.md#repos-de-terceros-rkd-gitman).
 
 > **Si una versión anterior te rompió el `addons_path`, la 3.10.1 lo repara.** `config/odoo.conf` es
 > un archivo INI, donde un valor puede seguir en líneas indentadas. Antes de la 3.10.1 Rocketdoo

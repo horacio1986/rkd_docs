@@ -1257,7 +1257,18 @@ conexión. Tres consecuencias que conviene saber:</p>
 <p><img alt="Pantalla Panel" src="../../img/gui-dashboard-es.png" /></p>
 <p>El proyecto de un vistazo: versión de Odoo, edición, versión de PostgreSQL, puerto web y Gitman como
 pastillas compactas, después la tabla de servicios, y después las acciones rápidas (<strong>Iniciar
-todo</strong>, <strong>Reiniciar</strong>, <strong>Detener</strong>, <strong>Construir</strong>, <strong>Bajar</strong>).</p>
+todo</strong>, <strong>Reiniciar</strong>, <strong>Detener</strong>, <strong>Construir</strong>, <strong>Reconstruir</strong>, <strong>Bajar entorno</strong>).</p>
+<blockquote>
+<p><strong>Construir y Reconstruir no son lo mismo (3.17).</strong> <strong>Construir</strong> sólo construye la imagen — los
+contenedores que están corriendo siguen sirviendo la anterior. <strong>Reconstruir</strong> es
+<code>docker compose up -d --build</code>: construye la imagen <em>y</em> recrea los contenedores con ella, que es lo
+que hace <code>rkd build --rebuild</code> desde la terminal. Hasta la 3.17 la pantalla ofrecía un solo botón,
+corría un <code>docker compose build</code> pelado, e informaba <code>build completed</code> mientras Odoo seguía
+sirviendo la imagen vieja.</p>
+<p>Los dos muestran ahora su salida en vivo, y una <strong>Actualización</strong> de módulo y una <strong>Reconstrucción</strong>
+se niegan a correr a la vez: cada una te dice que la otra está en curso en vez de interrumpirla.
+Iniciar, reiniciar o reconstruir desde acá sincroniza primero el <code>addons_path</code>, igual que la CLI.</p>
+</blockquote>
 <p>La pantalla muestra una sola acción de relleno según el estado: <strong>Abrir Odoo</strong> en la barra superior
 si el contenedor de Odoo está corriendo, <strong>Iniciar todo</strong> en la pantalla misma si no lo está.</p>
 <h3 id="configuracion">Configuración</h3>
@@ -1290,8 +1301,17 @@ columna de Acciones.</p>
 <li>También encuentra los módulos anidados: <code>oca/web_responsive</code> en la captura vive en un
   subdirectorio, y desde la 3.5 Rocketdoo agrega ese subdirectorio al <code>addons_path</code> de Odoo para que
   sea realmente alcanzable.</li>
-<li><strong>Repositorios externos (Gitman)</strong> — leé y editá <code>gitman.yaml</code> y disparás el rebuild de Docker.</li>
+<li><strong>Repositorios externos (Gitman)</strong> — leé y editá <code>gitman.yaml</code> y disparás el rebuild de Docker,
+  ahora con log en vivo en vez de un pedido mudo.</li>
 </ul>
+<blockquote>
+<p><strong>Guardar acá hace todo el trabajo desde la 3.17.</strong> Escribe <code>gitman.yaml</code>, sincroniza el bloque de
+Gitman del <code>addons_path</code> —agregando lo que clona y sacando lo que ya no está— y repara un
+<code>Dockerfile</code> que no corre <code>gitman install</code>, informando qué cambió. Hasta la 3.17 escribía el
+archivo y nada más, así que el repositorio se clonaba y Odoo no lo veía nunca. Si el <code>Dockerfile</code>
+fue editado a mano te lo dice en vez de adivinar, y te nombra las dos líneas que faltan. Ver
+<a href="../command/#repos-de-terceros-rkd-gitman">Repos de terceros</a>.</p>
+</blockquote>
 <h3 id="instancias">Instancias</h3>
 <p><img alt="Pantalla Instancias" src="../../img/gui-instances-es.png" /></p>
 <p>Una tarjeta por entorno configurado en <code>.rkd/instance.yaml</code> (stage, prod) con host, dominio, versión
@@ -1351,7 +1371,8 @@ a la otra sea buscar un dato y no adivinarlo.</p>
 <li>El streaming de logs usa WebSockets; mantené la pestaña abierta mientras seguís los logs.</li>
 <li>No hace falta acceso a internet: todo corre localmente.</li>
 <li>Los cambios hechos desde la GUI (Mailpit, Traefik, Gitman) quedan escritos en los archivos de tu
-  proyecto en el momento (<code>docker-compose.yaml</code>, <code>odoo.conf</code>, <code>gitman.yaml</code>, <code>.rkd/traefik.yaml</code>).</li>
+  proyecto en el momento (<code>docker-compose.yaml</code>, <code>odoo.conf</code>, <code>gitman.yaml</code>, <code>Dockerfile</code>,
+  <code>.rkd/traefik.yaml</code>). Para Gitman y el <code>odoo.conf</code>, eso recién es cierto desde la 3.17.</li>
 <li><strong>Desde la 3.2</strong> la API sólo acepta pedidos del navegador que vengan del propio origen de la GUI —
   el host y el puerto en los que arrancó, así que <code>--port</code> y <code>--host</code> siguen funcionando. Las
   versiones anteriores aceptaban cualquier origen: mientras <code>rkd gui</code> estaba corriendo, cualquier

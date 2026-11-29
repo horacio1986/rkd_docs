@@ -40,6 +40,13 @@ These packages will be available inside the Odoo container under the
 
 The `gitman.yaml` file is generated automatically when you provide the repository information during the Rocketdoo launch process.
 
+You do not have to edit it by hand afterwards. `rkd gitman init` creates it on an existing project
+and wires it into `odoo.conf` and the `Dockerfile`, and the GUI edits it from the **Modules** screen.
+Since 3.17 either route also keeps the `addons_path` in step with what the file declares, which is
+what makes the cloned modules reachable at all.
+
+>>> [`rkd gitman` and what changed in 3.17](command.md#third-party-repos-rkd-gitman)
+
 ### Summary
 
 Using *Gitman* is especially useful when working with **module packages**,  

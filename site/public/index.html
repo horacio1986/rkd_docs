@@ -778,6 +778,17 @@ it generates and configures a <code>gitman.yaml</code> file that stores all the 
 <strong>external_addons</strong> folder at the path:<br />
 <code>/usr/lib/python3/dist-packages/odoo/external_addons</code>.</p>
 <p>The <code>gitman.yaml</code> file is generated automatically when you provide the repository information during the Rocketdoo launch process.</p>
+<p>You do not have to edit it by hand afterwards. <code>rkd gitman init</code> creates it on an existing project
+and wires it into <code>odoo.conf</code> and the <code>Dockerfile</code>, and the GUI edits it from the <strong>Modules</strong> screen.
+Since 3.17 either route also keeps the <code>addons_path</code> in step with what the file declares, which is
+what makes the cloned modules reachable at all.</p>
+<blockquote>
+<blockquote>
+<blockquote>
+<p><a href="../command/#third-party-repos-rkd-gitman"><code>rkd gitman</code> and what changed in 3.17</a></p>
+</blockquote>
+</blockquote>
+</blockquote>
 <h3 id="summary">Summary</h3>
 <p>Using <em>Gitman</em> is especially useful when working with <strong>module packages</strong>,<br />
 as opposed to single independent modules. A single module can simply be cloned into the <strong>addons</strong> folder,<br />

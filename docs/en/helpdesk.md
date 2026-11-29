@@ -1,13 +1,31 @@
 # Help Desk
 
-If you encounter any issues while using **ROCKETDOO**, you can create a support ticket by submitting a detailed description of your problem. Our team will review the ticket and provide assistance to resolve your issue.
+Support for **Rocketdoo** runs by email. Write to
+<a href="mailto:customer-care@hdmsoft.com.ar">customer-care@hdmsoft.com.ar</a> and the team will pick
+your request up from there — no portal account, no ticket form.
 
-To create a user account and submit a support ticket, please visit the link below and follow the instructions:
+> **The old self-service portal is gone.** Earlier versions of this page pointed at a help desk on
+> `odoo.hdmsoft.com.ar`, together with the store that lived beside it. That address no longer serves
+> anything; the mailbox above is the channel.
 
-<a href="https://odoo.hdmsoft.com.ar/mesa-de-ayuda" target="_blank">Help Desk</a>
+## What to put in the message
 
-* You may also submit a support ticket or inquiry via email at: rocketdoo@hdmsoft.com.ar
+A report that carries these is one somebody can act on without a round trip:
 
----------------------------
+~~~
+rkd --version            # the version you are running
+rkd info                 # Odoo and PostgreSQL versions, ports, container names
+~~~
 
-![rocketdoo-img-help](../img/rocketdoo-docs-help.png)
+Paste the output of both, say which command you ran and what happened instead of what you expected,
+and include the error exactly as the terminal printed it — the last twenty lines are usually enough.
+If it involves a deployment, say whether the environment is `docker` or `native`.
+
+> **Leave your secrets out.** `rkd info` masks the master password, but only past the first three
+> characters — read the output before you paste it. `config/odoo.conf`, `odoo_pg_pass` and anything
+> under `.rkd/secrets/` do not belong in an email at all. Nothing in a bug report needs them.
+
+---
+
+For anything that is not support — commercial questions, or the company itself — there is
+<a href="https://hdmsoft.com.ar/contacto/" target="_blank">hdmsoft.com.ar/contacto</a>.
