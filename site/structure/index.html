@@ -968,11 +968,11 @@ VPS deploy renders, and <code>deploy/</code> the ones the module deploy uses. Yo
 <p><code>rkd up</code>, <code>rkd restart</code>, <code>rkd build --rebuild</code> and <code>rkd ci prepare</code> keep the path in step with what
 is actually under <code>addons/</code>, and <code>rkd info</code> warns about a stale path without writing to it. Entries
 that are not Rocketdoo's own — Odoo's default, <code>enterprise</code>, any path you added — are kept exactly as
-they are, in order. The GUI's <strong>Start</strong>, <strong>Restart</strong> and <strong>Rebuild</strong> do the same; until 3.17 they did
-not, although this page said otherwise.</p>
+they are, in order. The GUI's <strong>Start</strong>, <strong>Restart</strong> and <strong>Rebuild</strong> do the same — since 3.17: until
+then the button the interface actually used went through a different path that did not sync.</p>
 <blockquote>
-<p><strong>Gitman's paths are the exception since 3.17.</strong> Saving Gitman — from <code>rkd gitman init</code>, <code>rkd init</code>,
-<code>rkd ci prepare</code> or the GUI — now syncs its block of the <code>addons_path</code> in both directions: it adds
+<p><strong>Gitman's paths are the exception since 3.17.</strong> Saving Gitman — from <code>rkd gitman init</code>, <code>rkd init</code>
+or the GUI — now syncs its block of the <code>addons_path</code> in both directions: it adds
 the repositories it clones and removes the ones that are no longer there. A path you added by hand
 directly under the Gitman root looks the same as a leftover and is removed with them. Paths deeper
 than that root are left alone. See

@@ -1577,9 +1577,9 @@
 <p>Con Rocketdoo podrás desplegar, en simples pasos, uno o varios entornos para desarrollar en Odoo, en todas sus ediciones y versiones.<br />
 Te permitirá crear nuevos módulos o funcionalidades tanto para la edición Enterprise como para la edición Community.</p>
 <h2 id="novedades-en-las-versiones-316-y-317">Novedades en las versiones 3.16 y 3.17</h2>
-<p>Tres entregas de arreglos, y tres de ellos cambian lo que obtenés más que lo que escribís: ningún
+<p>Tres entregas de arreglos, y lo que cambian es lo que obtenés más que lo que escribís: ningún
 comando nuevo, ninguna pantalla nueva — pero un archivo nuevo que el build ahora lee, un proxy
-inverso que deja de servir 404, y un Gitman que por fin llega a Odoo.</p>
+inverso que deja de servir 404, un Gitman que por fin llega a Odoo, y un botón más en el Panel.</p>
 <h3 id="el-requirementstxt-de-tu-proyecto-se-instala">📦 El <code>requirements.txt</code> de tu proyecto se instala</h3>
 <blockquote>
 <p><strong>Nuevo en la 3.16.</strong> Poné un <code>requirements.txt</code> en la raíz de tu proyecto y los paquetes Python
@@ -1640,8 +1640,8 @@ informaba <code>build completed</code> mientras Odoo seguía sirviendo la imagen
 <p><strong>Construir</strong> construye la imagen; <strong>Reconstruir</strong> la construye y recrea los contenedores, que es lo
 que hace <code>rkd build --rebuild</code>. Los dos muestran su salida en vivo ahora, una actualización de módulo
 y una reconstrucción se niegan a correr a la vez, e iniciar o reiniciar desde la GUI sincroniza
-primero el <code>addons_path</code> — algo que esta documentación afirmaba desde hacía dos años antes de que
-fuera cierto.</p>
+primero el <code>addons_path</code> — cosa que el endpoint REST venía haciendo, mientras el botón que la
+interfaz usaba de verdad no la hacía.</p>
 <hr />
 <h2 id="novedades-en-la-version-315">Novedades en la versión 3.15</h2>
 <h3 id="los-parametros-de-rendimiento-de-odoo-por-entorno">⚙️ Los parámetros de rendimiento de Odoo, por entorno</h3>

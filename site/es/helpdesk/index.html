@@ -765,9 +765,9 @@ nada; el canal es la casilla de arriba.</p>
 incluí el error tal cual lo imprimió la terminal — con las últimas veinte líneas suele alcanzar. Si
 es algo de un despliegue, aclará si el entorno es <code>docker</code> o <code>native</code>.</p>
 <blockquote>
-<p><strong>Dejá tus secretos afuera.</strong> <code>rkd info</code> enmascara la master password, pero <code>config/odoo.conf</code>,
-<code>odoo_pg_pass</code> y cualquier cosa bajo <code>.rkd/secrets/</code> no van en un correo. Ningún reporte de bug los
-necesita.</p>
+<p><strong>Dejá tus secretos afuera.</strong> <code>rkd info</code> enmascara la master password, pero sólo a partir del
+cuarto carácter — leé la salida antes de pegarla. <code>config/odoo.conf</code>, <code>odoo_pg_pass</code> y cualquier
+cosa bajo <code>.rkd/secrets/</code> directamente no van en un correo. Ningún reporte de bug los necesita.</p>
 </blockquote>
 <hr />
 <p>Para lo que no es soporte —consultas comerciales, o la empresa en sí— está

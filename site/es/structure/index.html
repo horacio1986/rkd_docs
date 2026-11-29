@@ -971,11 +971,11 @@ explícitamente.</p>
 realmente hay bajo <code>addons/</code>, y <code>rkd info</code> avisa cuando el path quedó viejo, sin escribirlo. Las
 entradas que no son de Rocketdoo —la de Odoo por defecto, <code>enterprise</code>, cualquier ruta que hayas
 agregado— se conservan tal cual, en orden. El <strong>Iniciar</strong>, el <strong>Reiniciar</strong> y el <strong>Reconstruir</strong> de
-la GUI hacen lo mismo; hasta la 3.17 no lo hacían, aunque esta página dijera que sí.</p>
+la GUI hacen lo mismo, desde la 3.17: hasta entonces el botón que la interfaz usaba de verdad iba por
+otro camino, que no sincronizaba.</p>
 <blockquote>
 <p><strong>Las rutas de Gitman son la excepción desde la 3.17.</strong> Guardar Gitman —con <code>rkd gitman init</code>,
-<code>rkd init</code>, <code>rkd ci prepare</code> o desde la GUI— sincroniza su bloque del <code>addons_path</code> en las dos
-direcciones: agrega los repositorios que clona y saca los que ya no están. Una ruta que hayas
+<code>rkd init</code> o desde la GUI— sincroniza su bloque del <code>addons_path</code> en las dos direcciones: agrega los repositorios que clona y saca los que ya no están. Una ruta que hayas
 agregado a mano directamente bajo la raíz de Gitman se ve igual que un resto viejo y se va con
 ellos. Las rutas más profundas que esa raíz no se tocan. Ver
 <a href="../command/#repos-de-terceros-rkd-gitman">Repos de terceros</a>.</p>

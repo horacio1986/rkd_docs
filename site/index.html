@@ -1577,9 +1577,9 @@
 <p>With Rocketdoo, you can deploy one or several environments for Odoo development in just a few simple steps.
 It allows you to create new modules or features for both the Enterprise and Community editions.</p>
 <h2 id="whats-new-in-316-and-317">What's New in 3.16 and 3.17</h2>
-<p>Three releases of fixes, and three of them change what you get rather than what you type: no new
+<p>Three releases of fixes, and what they change is what you get rather than what you type: no new
 commands, no new screens — but one new file the build now reads, a reverse proxy that stops serving
-404, and a Gitman that finally reaches Odoo.</p>
+404, a Gitman that finally reaches Odoo, and one more button on the Dashboard.</p>
 <h3 id="your-projects-requirementstxt-is-installed">📦 Your project's <code>requirements.txt</code> is installed</h3>
 <blockquote>
 <p><strong>New in 3.16.</strong> Drop a <code>requirements.txt</code> in the root of your project and the Python packages your
@@ -1638,7 +1638,7 @@ exactly like a leftover.</p>
 <p><strong>Build</strong> builds the image; <strong>Rebuild</strong> builds it and recreates the containers, which is what
 <code>rkd build --rebuild</code> does. Both stream their output live now, a module update and a rebuild refuse
 to run at the same time, and starting or restarting from the GUI syncs the <code>addons_path</code> first —
-something this documentation claimed for two years before it was true.</p>
+which the REST endpoint did all along, while the button the interface actually used did not.</p>
 <hr />
 <h2 id="whats-new-in-315">What's New in 3.15</h2>
 <h3 id="odoos-performance-settings-per-environment">⚙️ Odoo's performance settings, per environment</h3>

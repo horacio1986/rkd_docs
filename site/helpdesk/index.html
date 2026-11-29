@@ -765,9 +765,9 @@ anything; the mailbox above is the channel.</p>
 and include the error exactly as the terminal printed it — the last twenty lines are usually enough.
 If it involves a deployment, say whether the environment is <code>docker</code> or <code>native</code>.</p>
 <blockquote>
-<p><strong>Leave your secrets out.</strong> <code>rkd info</code> masks the master password, but <code>config/odoo.conf</code>,
-<code>odoo_pg_pass</code> and anything under <code>.rkd/secrets/</code> do not belong in an email. Nothing in a bug
-report needs them.</p>
+<p><strong>Leave your secrets out.</strong> <code>rkd info</code> masks the master password, but only past the first three
+characters — read the output before you paste it. <code>config/odoo.conf</code>, <code>odoo_pg_pass</code> and anything
+under <code>.rkd/secrets/</code> do not belong in an email at all. Nothing in a bug report needs them.</p>
 </blockquote>
 <hr />
 <p>For anything that is not support — commercial questions, or the company itself — there is
