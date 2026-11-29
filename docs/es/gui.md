@@ -118,7 +118,18 @@ Encontrá proyectos Rocketdoo y moverte entre ellos sin reiniciar el servidor.
 
 El proyecto de un vistazo: versión de Odoo, edición, versión de PostgreSQL, puerto web y Gitman como
 pastillas compactas, después la tabla de servicios, y después las acciones rápidas (**Iniciar
-todo**, **Reiniciar**, **Detener**, **Construir**, **Bajar**).
+todo**, **Reiniciar**, **Detener**, **Construir**, **Reconstruir**, **Bajar**).
+
+> **Construir y Reconstruir no son lo mismo (3.17).** **Construir** sólo construye la imagen — los
+> contenedores que están corriendo siguen sirviendo la anterior. **Reconstruir** es
+> `docker compose up -d --build`: construye la imagen *y* recrea los contenedores con ella, que es lo
+> que hace `rkd build --rebuild` desde la terminal. Hasta la 3.17 la pantalla ofrecía un solo botón,
+> corría un `docker compose build` pelado, e informaba `build completed` mientras Odoo seguía
+> sirviendo la imagen vieja.
+>
+> Los dos muestran ahora su salida en vivo, y una **Actualización** de módulo y una **Reconstrucción**
+> se niegan a correr a la vez: cada una te dice que la otra está en curso en vez de interrumpirla.
+> Iniciar, reiniciar o reconstruir desde acá sincroniza primero el `addons_path`, igual que la CLI.
 
 La pantalla muestra una sola acción de relleno según el estado: **Abrir Odoo** en la barra superior
 si el contenedor de Odoo está corriendo, **Iniciar todo** en la pantalla misma si no lo está.
@@ -159,7 +170,15 @@ Todo lo de los addons en una pantalla:
 - También encuentra los módulos anidados: `oca/web_responsive` en la captura vive en un
   subdirectorio, y desde la 3.5 Rocketdoo agrega ese subdirectorio al `addons_path` de Odoo para que
   sea realmente alcanzable.
-- **Repositorios externos (Gitman)** — leé y editá `gitman.yaml` y disparás el rebuild de Docker.
+- **Repositorios externos (Gitman)** — leé y editá `gitman.yaml` y disparás el rebuild de Docker,
+  ahora con log en vivo en vez de un pedido mudo.
+
+> **Guardar acá hace todo el trabajo desde la 3.17.** Escribe `gitman.yaml`, sincroniza el bloque de
+> Gitman del `addons_path` —agregando lo que clona y sacando lo que ya no está— y repara un
+> `Dockerfile` que no corre `gitman install`, informando qué cambió. Hasta la 3.17 escribía el
+> archivo y nada más, así que el repositorio se clonaba y Odoo no lo veía nunca. Si el `Dockerfile`
+> fue editado a mano te lo dice en vez de adivinar, y te nombra las dos líneas que faltan. Ver
+> [Repos de terceros](command.md#repos-de-terceros-rkd-gitman).
 
 ### Instancias
 
@@ -234,7 +253,8 @@ a la otra sea buscar un dato y no adivinarlo.
 - El streaming de logs usa WebSockets; mantené la pestaña abierta mientras seguís los logs.
 - No hace falta acceso a internet: todo corre localmente.
 - Los cambios hechos desde la GUI (Mailpit, Traefik, Gitman) quedan escritos en los archivos de tu
-  proyecto en el momento (`docker-compose.yaml`, `odoo.conf`, `gitman.yaml`, `.rkd/traefik.yaml`).
+  proyecto en el momento (`docker-compose.yaml`, `odoo.conf`, `gitman.yaml`, `Dockerfile`,
+  `.rkd/traefik.yaml`). Para Gitman y el `odoo.conf`, eso recién es cierto desde la 3.17.
 - **Desde la 3.2** la API sólo acepta pedidos del navegador que vengan del propio origen de la GUI —
   el host y el puerto en los que arrancó, así que `--port` y `--host` siguen funcionando. Las
   versiones anteriores aceptaban cualquier origen: mientras `rkd gui` estaba corriendo, cualquier

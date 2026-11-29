@@ -55,4 +55,4 @@ If done correctly, you should see the **ROCKETDOO** welcome screen as below:
 
 ---
 
-For further assistance, please submit a ticket to our [Help Desk](https://odoo.hdmsoft.com.ar/mesa-de-ayuda)
+For further assistance, write to the [Help Desk](helpdesk.md) at `customer-care@hdmsoft.com.ar`.

@@ -36,6 +36,19 @@ framework por defecto buscara los modulos en dicho directorio.
 
 ## Comandos para los Despliegues:
 
+Cada subcomando existe también como alias de nivel raíz, que es lo que lista `rkd --help`:
+
+| Subcomando | Alias | Qué hace |
+|---|---|---|
+| `rkd deploy init [-f/--force]` | `rkd deploy-init` | Crear `.rkd/deploy.yaml` con el asistente |
+| `rkd deploy config [-e/--edit]` | `rkd deploy-config` | Ver la configuración, o abrirla en tu editor |
+| `rkd deploy targets` | — | Listar los destinos configurados con su estado |
+| `rkd deploy list-modules [-p RUTA] [-a/--all]` | `rkd deploy-list` | Listar los módulos que hay bajo `addons/` |
+| `rkd deploy validate [-p RUTA]` | `rkd deploy-validate` | Validar los módulos antes de mandarlos |
+| `rkd deploy run -t NOMBRE [-m MOD]… [--dry-run] [--skip-backup] [--skip-validation] [-y/--yes]` | `rkd deploy-run` | Desplegar a un destino |
+
+Ojo que el alias de `list-modules` es `deploy-list`, no `deploy-list-modules`.
+
 ~~~
 rkd deploy --help
 ~~~
