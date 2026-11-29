@@ -2,7 +2,7 @@
 
 En esta sección destacamos algunos de los errores más frecuentes al utilizar el entorno de desarrollo.
 
-***También invitamos a los usuarios de este framework a reportar cualquier incidente o error no contemplado aquí a través de nuestro Help Desk, para poder actualizar y revisar cada caso particular.***
+***También invitamos a los usuarios de este framework a reportar cualquier incidente o error no contemplado aquí a la [Mesa de Ayuda](helpdesk.md), para poder revisar cada caso y actualizar esta página.***
 
 * Primero que nada: desde la v3, **ROCKETDOO** ya no es una plantilla de repositorio. Se instala como paquete — `pipx install rocketdoo` — y se corre `rkd scaffold` dentro de un directorio vacío. Clonar o forkear el repositorio de Rocketdoo es sólo para contribuir a Rocketdoo en sí.
 
@@ -55,4 +55,4 @@ Si lo haces correctamente, deberías ver la pantalla de bienvenida de **ROCKETDO
 
 ---
 
-Para asistencia adicional, escribí a la [Mesa de Ayuda](helpdesk.md): `customer-care@hdmsoft.com.ar`.
+Para asistencia adicional, escribe a la [Mesa de Ayuda](helpdesk.md): `customer-care@hdmsoft.com.ar`.

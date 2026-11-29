@@ -13,9 +13,9 @@ It allows you to create new modules or features for both the Enterprise and Comm
 
 ## What's New in 3.16 and 3.17
 
-Three releases of fixes, and three of them change what you get rather than what you type: no new
+Three releases of fixes, and what they change is what you get rather than what you type: no new
 commands, no new screens — but one new file the build now reads, a reverse proxy that stops serving
-404, and a Gitman that finally reaches Odoo.
+404, a Gitman that finally reaches Odoo, and one more button on the Dashboard.
 
 ### 📦 Your project's `requirements.txt` is installed
 
@@ -72,7 +72,7 @@ exactly like a leftover.
 **Build** builds the image; **Rebuild** builds it and recreates the containers, which is what
 `rkd build --rebuild` does. Both stream their output live now, a module update and a rebuild refuse
 to run at the same time, and starting or restarting from the GUI syncs the `addons_path` first —
-something this documentation claimed for two years before it was true.
+which the REST endpoint did all along, while the button the interface actually used did not.
 
 ---
 

@@ -21,9 +21,9 @@ Paste the output of both, say which command you ran and what happened instead of
 and include the error exactly as the terminal printed it — the last twenty lines are usually enough.
 If it involves a deployment, say whether the environment is `docker` or `native`.
 
-> **Leave your secrets out.** `rkd info` masks the master password, but `config/odoo.conf`,
-> `odoo_pg_pass` and anything under `.rkd/secrets/` do not belong in an email. Nothing in a bug
-> report needs them.
+> **Leave your secrets out.** `rkd info` masks the master password, but only past the first three
+> characters — read the output before you paste it. `config/odoo.conf`, `odoo_pg_pass` and anything
+> under `.rkd/secrets/` do not belong in an email at all. Nothing in a bug report needs them.
 
 ---
 

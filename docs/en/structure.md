@@ -103,11 +103,11 @@ VPS deploy renders, and `deploy/` the ones the module deploy uses. You do not no
 `rkd up`, `rkd restart`, `rkd build --rebuild` and `rkd ci prepare` keep the path in step with what
 is actually under `addons/`, and `rkd info` warns about a stale path without writing to it. Entries
 that are not Rocketdoo's own — Odoo's default, `enterprise`, any path you added — are kept exactly as
-they are, in order. The GUI's **Start**, **Restart** and **Rebuild** do the same; until 3.17 they did
-not, although this page said otherwise.
+they are, in order. The GUI's **Start**, **Restart** and **Rebuild** do the same — since 3.17: until
+then the button the interface actually used went through a different path that did not sync.
 
-> **Gitman's paths are the exception since 3.17.** Saving Gitman — from `rkd gitman init`, `rkd init`,
-> `rkd ci prepare` or the GUI — now syncs its block of the `addons_path` in both directions: it adds
+> **Gitman's paths are the exception since 3.17.** Saving Gitman — from `rkd gitman init`, `rkd init`
+> or the GUI — now syncs its block of the `addons_path` in both directions: it adds
 > the repositories it clones and removes the ones that are no longer there. A path you added by hand
 > directly under the Gitman root looks the same as a leftover and is removed with them. Paths deeper
 > than that root are left alone. See

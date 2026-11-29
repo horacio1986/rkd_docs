@@ -13,9 +13,9 @@ Te permitirá crear nuevos módulos o funcionalidades tanto para la edición Ent
 
 ## Novedades en las versiones 3.16 y 3.17
 
-Tres entregas de arreglos, y tres de ellos cambian lo que obtenés más que lo que escribís: ningún
+Tres entregas de arreglos, y lo que cambian es lo que obtenés más que lo que escribís: ningún
 comando nuevo, ninguna pantalla nueva — pero un archivo nuevo que el build ahora lee, un proxy
-inverso que deja de servir 404, y un Gitman que por fin llega a Odoo.
+inverso que deja de servir 404, un Gitman que por fin llega a Odoo, y un botón más en el Panel.
 
 ### 📦 El `requirements.txt` de tu proyecto se instala
 
@@ -74,8 +74,8 @@ directamente bajo la raíz de Gitman se ve exactamente igual que un resto viejo.
 **Construir** construye la imagen; **Reconstruir** la construye y recrea los contenedores, que es lo
 que hace `rkd build --rebuild`. Los dos muestran su salida en vivo ahora, una actualización de módulo
 y una reconstrucción se niegan a correr a la vez, e iniciar o reiniciar desde la GUI sincroniza
-primero el `addons_path` — algo que esta documentación afirmaba desde hacía dos años antes de que
-fuera cierto.
+primero el `addons_path` — cosa que el endpoint REST venía haciendo, mientras el botón que la
+interfaz usaba de verdad no la hacía.
 
 ---
 

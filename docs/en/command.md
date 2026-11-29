@@ -39,7 +39,7 @@ rkd help instance     # the help of rkd instance
 | Option | What it does |
 |---|---|
 | `--version` | Prints the version and exits. |
-| `-v, --verbose` | Extra output on four commands: `rkd del` and `rkd scaffold` name every file they touch, and `rkd deploy run` and `rkd instance deploy` print the Python traceback when they fail. |
+| `-v, --verbose` | Extra output on four commands: `rkd scaffold` names every file it copies, `rkd deploy run` and `rkd instance deploy` print the Python traceback when they fail, and `rkd del` — which already lists each file — keeps listing them when you also pass `-q`. |
 | `-c, --config PATH` | Accepted and stored, but nothing reads it yet — it has no effect today. |
 | `--help` | Help for the command. |
 
@@ -58,7 +58,8 @@ rkd scaffold --force      # overwrite what is already there
 ~~~
 
 > **`--template` exists and does nothing today.** `rkd scaffold -t basic|advanced|minimal` is
-> accepted, but the three values copy the same files: the templates directory is copied whole.
+> accepted, but the three values copy the same files: the value never reaches the code that picks
+> them.
 > Without `--force`, anything that already exists is skipped with a notice rather than overwritten.
 
 * Launch the initialization wizard:
@@ -235,11 +236,12 @@ rkd build --rebuild       # docker compose up -d --build — builds and recreate
 rkd build --tag my-image  # name the image
 ~~~
 
-> **`rkd build` forces BuildKit (3.16).** It runs with `DOCKER_BUILDKIT=1` because the generated
-> `Dockerfile` copies `requirements.txt` through a glob, which the classic builder rejects. If you
-> export `DOCKER_BUILDKIT=0` on purpose, `rkd build` ignores it — `docker compose build` and
-> `rkd up -d --build` still honour it, which is why the glob shares its `COPY` with a file that
-> always exists.
+> **`rkd build` forces BuildKit (3.16).** It runs with `DOCKER_BUILDKIT=1`, because the generated
+> `Dockerfile` copies `requirements.txt` through a glob. The classic builder refuses a `COPY` whose
+> only source is a glob that matches nothing, which is why the glob shares its line with
+> `install_dependencies.sh` — a file that always exists — so both builders accept it either way. If
+> you export `DOCKER_BUILDKIT=0` on purpose, `rkd build` ignores it; `docker compose build` and
+> `rkd up -d --build` still honour it.
 
 * Build and restart containers in one step:
 
@@ -385,12 +387,12 @@ Rocketdoo installs it in the three places it builds Odoo:
 
 | Path | When it runs |
 |---|---|
-| Docker, locally | At image build time — `rkd build --rebuild`, `rkd up -d --build` |
+| Docker, locally | At image build time — `rkd build`, `rkd build --rebuild`, `rkd up -d --build` |
 | Docker, on the VPS | On every `rkd instance deploy` of a `docker` environment |
 | Native, on the VPS | On every `rkd instance deploy` of a `native` environment |
 
-The file is optional. Without it the build prints `no requirements.txt in the project, skipping` and
-carries on.
+The file is optional. Without it the local build prints `no requirements.txt in the project,
+skipping` and carries on; on the VPS paths the step is simply not generated, in silence.
 
 > **A project created before 3.16 does not get this for free.** The local `Dockerfile` is rendered
 > once, at `rkd init`, and Rocketdoo does not patch it for requirements. Either regenerate the
@@ -405,6 +407,7 @@ The install is followed by a check, and the build fails if it does not pass:
 ~~~
 ERROR: Odoo stopped importing after installing requirements.txt. A dependency upgraded a package
 Odoo relies on; if the traceback above names OpenSSL/GEN_EMAIL, add 'pyopenssl' to requirements.txt
+(#336).
 ~~~
 
 A dependency of yours can upgrade a package Odoo itself relies on and leave Odoo unable to start —
@@ -431,16 +434,18 @@ modules import. A wrong `external_dependencies` still fails later, when the data
 ## 📚 Third-party repos (`rkd gitman`)
 
 Gitman clones the external Odoo repositories your project depends on — OCA modules, a community
-addon, a repository of your own — into `external_addons/`, so they are not vendored into your git
-history.
+addon, a repository of your own — so they are not vendored into your git history. The clone happens
+inside the image, under `/usr/lib/python3/dist-packages/odoo/external_addons`, not in a folder of
+your project.
 
 ~~~
 rkd gitman init           # create gitman.yaml and wire it into the project
 rkd gitman init --force   # overwrite an existing gitman.yaml
 ~~~
 
-The command writes `gitman.yaml`, adds the cloned paths to the `addons_path` in `config/odoo.conf`,
-and makes sure the `Dockerfile` actually runs `gitman install` at build time. Then rebuild:
+The command writes `gitman.yaml` and adds the cloned paths to the `addons_path` in
+`config/odoo.conf`. When you declare at least one repository it also makes sure the `Dockerfile`
+actually runs `gitman install` at build time. Then rebuild:
 
 ~~~
 rkd build --rebuild
@@ -456,8 +461,8 @@ The same file can be edited from the GUI, on the **Modules** screen — see
 > Odoo never saw it, because nothing named it in the `addons_path`. Removing a repository left its
 > path behind forever, because the old code only knew how to add.
 
-Both directions now run whenever Gitman is saved — by `rkd init`, `rkd gitman init`, `rkd ci prepare`
-or either GUI action. **This is a behaviour change worth knowing about:** the first run after
+Both directions now run whenever Gitman is saved — by `rkd init`, `rkd gitman init` or either GUI
+action — and also on the `rkd ci prepare` run that creates the `odoo.conf`. **This is a behaviour change worth knowing about:** the first run after
 upgrading removes the paths that no longer correspond to a repository, and it cannot tell one you
 added by hand from a leftover, as long as it sits directly under the Gitman root. There is no flag
 to keep it.
@@ -468,8 +473,9 @@ a repository whose modules live deeper (`repo/addons/`) is yours to add and surv
 erase the block; a `location` that is absolute, or that is `extra-addons` or an ancestor of it, is
 skipped rather than obeyed; and a source whose `name` would escape the root is dropped.
 
-> **`rkd up`, `rkd restart` and `rkd build --rebuild` do not prune.** They sync the paths Rocketdoo
-> manages under the addons root. Pruning happens when Gitman is saved, not when the project starts.
+> **`rkd up`, `rkd restart` and `rkd build --rebuild` do not touch the Gitman block.** They sync the
+> block Rocketdoo manages under the addons root, which they do prune. Gitman's own paths are synced
+> when Gitman is saved, not when the project starts.
 
 > **Your `location` is no longer overwritten.** Saving from the GUI used to force
 > `location: external_addons`, orphaning whatever was under the old root.
@@ -549,15 +555,17 @@ rkd ci prepare
 `config/odoo.conf` and `odoo_pg_pass` are gitignored — they hold credentials — so a fresh clone does
 not have them. The build copies `config/odoo.conf` into the image (`COPY ./config/odoo.conf`) and
 compose feeds `odoo_pg_pass` in as a secret at startup, so without this step a clean checkout gets
-nowhere. It also syncs the `addons_path`, and since 3.17 the Gitman block along with it. It never
-overwrites an `odoo.conf` that already exists, which is what the output above is reporting.
+nowhere. It also syncs the `addons_path`. It never overwrites an `odoo.conf` that already exists,
+which is what the output above is reporting.
 
 Pass `--admin-passwd` to set the master password it writes; otherwise one is generated.
 
-> **On a project with no `gitman.yaml`, expect a line that looks worse than it is.** Since 3.17 the
-> Gitman sync runs whether or not the project uses it, so a perfectly healthy clone prints
-> `Could not sync gitman paths (skipped): …/gitman.yaml is missing or unreadable`. Nothing is wrong
-> and nothing was skipped that matters: there was no Gitman file to sync.
+> **On the run that writes the `odoo.conf`, expect a line that looks worse than it is.** When
+> `ci prepare` creates the file it also syncs the Gitman block of the `addons_path` — and since 3.17
+> it does so whether or not the project uses Gitman, so a perfectly healthy clone prints
+> `Could not sync gitman paths (skipped): …/gitman.yaml is missing or unreadable`. Nothing is wrong:
+> there was no Gitman file to sync. A later run that finds the `odoo.conf` already there skips the
+> whole step and says nothing.
 
 * List the installable modules Odoo can actually reach:
 
@@ -734,8 +742,8 @@ rkd traefik guide
 
 > **Projects set up before 3.16.1 need to be re-enabled.** Traefik only infers which service a
 > router points at when the container declares exactly one — and Rocketdoo's declares two, Odoo on
-> 8069 and longpolling on 8072. Three of the six routers it writes did not say, so Traefik discarded
-> them: **`--mode local` wrote every file, started the proxy, reported success and served 404 for
+> 8069 and longpolling on 8072. Three of the routers Rocketdoo writes did not say which, so Traefik
+> discarded them: **`--mode local` wrote every file, started the proxy, reported success and served 404 for
 > everything**, and in `production` plain HTTP returned 404 instead of redirecting. The renders now
 > name the service explicitly. Since enabling refuses to run over an existing override, an affected
 > project is fixed by turning it off and on again:
@@ -750,8 +758,9 @@ rkd traefik guide
 > **With `workers` commented out, `/websocket` answers 502 through the domain.** The scaffold leaves
 > `; workers = 4` commented in `config/odoo.conf`, and with `workers = 0` Odoo listens on 8069 only —
 > so the longpolling router has nothing to reach. Discuss and the chatter break through the Traefik
-> domain while they work on `localhost:8069`. Uncomment `workers` to fix it. Production is
-> unaffected, since it always runs at least one worker.
+> domain while they work on `localhost:8069`. Uncomment `workers` to fix it. This is your local
+> project's `odoo.conf`, so it bites in both modes; a **deployed instance** is unaffected, because
+> `rkd instance` writes at least one worker into the conf it generates.
 
 > **`off` only removes the override.** Your `docker-compose.yaml` is never touched, so reconfiguring
 > means `rkd traefik off` and then `on` again. When `.rkd/instance.yaml` exists, `rkd traefik status`

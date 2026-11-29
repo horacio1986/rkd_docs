@@ -118,7 +118,7 @@ Encontrá proyectos Rocketdoo y moverte entre ellos sin reiniciar el servidor.
 
 El proyecto de un vistazo: versión de Odoo, edición, versión de PostgreSQL, puerto web y Gitman como
 pastillas compactas, después la tabla de servicios, y después las acciones rápidas (**Iniciar
-todo**, **Reiniciar**, **Detener**, **Construir**, **Reconstruir**, **Bajar**).
+todo**, **Reiniciar**, **Detener**, **Construir**, **Reconstruir**, **Bajar entorno**).
 
 > **Construir y Reconstruir no son lo mismo (3.17).** **Construir** sólo construye la imagen — los
 > contenedores que están corriendo siguen sirviendo la anterior. **Reconstruir** es

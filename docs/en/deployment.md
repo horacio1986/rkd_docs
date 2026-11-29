@@ -29,7 +29,7 @@ Therefore, the Odoo developer must always create or clone the module they want t
 
 ## Deployment Commands:
 
-Every subcommand also exists as a top-level alias, which is what `rkd --help` lists:
+Five of the six subcommands also exist as a top-level alias, which is what `rkd --help` lists:
 
 | Subcommand | Alias | What it does |
 |---|---|---|

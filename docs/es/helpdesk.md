@@ -21,9 +21,9 @@ Pegá la salida de los dos, contá qué comando corriste y qué pasó en vez de 
 incluí el error tal cual lo imprimió la terminal — con las últimas veinte líneas suele alcanzar. Si
 es algo de un despliegue, aclará si el entorno es `docker` o `native`.
 
-> **Dejá tus secretos afuera.** `rkd info` enmascara la master password, pero `config/odoo.conf`,
-> `odoo_pg_pass` y cualquier cosa bajo `.rkd/secrets/` no van en un correo. Ningún reporte de bug los
-> necesita.
+> **Dejá tus secretos afuera.** `rkd info` enmascara la master password, pero sólo a partir del
+> cuarto carácter — leé la salida antes de pegarla. `config/odoo.conf`, `odoo_pg_pass` y cualquier
+> cosa bajo `.rkd/secrets/` directamente no van en un correo. Ningún reporte de bug los necesita.
 
 ---
 

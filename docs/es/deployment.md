@@ -36,7 +36,7 @@ framework por defecto buscara los modulos en dicho directorio.
 
 ## Comandos para los Despliegues:
 
-Cada subcomando existe también como alias de nivel raíz, que es lo que lista `rkd --help`:
+Cinco de los seis subcomandos existen también como alias de nivel raíz, que es lo que lista `rkd --help`:
 
 | Subcomando | Alias | Qué hace |
 |---|---|---|
