@@ -624,6 +624,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mesa de Ayuda
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -640,6 +658,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#que-conviene-poner-en-el-mensaje" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qué conviene poner en el mensaje
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -665,6 +713,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#que-conviene-poner-en-el-mensaje" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qué conviene poner en el mensaje
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -681,14 +748,30 @@
 
 
 <h1 id="mesa-de-ayuda">Mesa de Ayuda</h1>
-<p>Si tienes algún problema al usar <strong>ROCKETDOO</strong>, puedes crear un ticket de soporte enviando una descripción detallada de tu inconveniente. Nuestro equipo revisará el ticket y te brindará asistencia para resolverlo.</p>
-<p>Para crear un usuario y generar un ticket de soporte, visita el siguiente enlace y sigue las instrucciones:</p>
-<p><a href="https://odoo.hdmsoft.com.ar/mesa-de-ayuda" target="_blank">Help Desk</a></p>
-<ul>
-<li>Tambien puedes enviar tu ticket o consulta al mail : rocketdoo@hdmsoft.com.ar</li>
-</ul>
+<p>El soporte de <strong>Rocketdoo</strong> funciona por correo. Escribí a
+<a href="mailto:customer-care@hdmsoft.com.ar">customer-care@hdmsoft.com.ar</a> y el equipo toma tu
+pedido desde ahí — sin usuario de portal y sin formulario de ticket.</p>
+<blockquote>
+<p><strong>El portal de autogestión ya no está.</strong> Versiones anteriores de esta página apuntaban a una mesa
+de ayuda en <code>odoo.hdmsoft.com.ar</code>, junto con la tienda que vivía al lado. Esa dirección ya no sirve
+nada; el canal es la casilla de arriba.</p>
+</blockquote>
+<h2 id="que-conviene-poner-en-el-mensaje">Qué conviene poner en el mensaje</h2>
+<p>Un reporte que traiga esto es uno sobre el que se puede actuar sin pedirte nada más:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>rkd --version            # la versión que estás usando
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>rkd info                 # versiones de Odoo y PostgreSQL, puertos, nombres de contenedor
+</span></code></pre></div>
+<p>Pegá la salida de los dos, contá qué comando corriste y qué pasó en vez de lo que esperabas, e
+incluí el error tal cual lo imprimió la terminal — con las últimas veinte líneas suele alcanzar. Si
+es algo de un despliegue, aclará si el entorno es <code>docker</code> o <code>native</code>.</p>
+<blockquote>
+<p><strong>Dejá tus secretos afuera.</strong> <code>rkd info</code> enmascara la master password, pero sólo a partir del
+cuarto carácter — leé la salida antes de pegarla. <code>config/odoo.conf</code>, <code>odoo_pg_pass</code> y cualquier
+cosa bajo <code>.rkd/secrets/</code> directamente no van en un correo. Ningún reporte de bug los necesita.</p>
+</blockquote>
 <hr />
-<p><img alt="rocketdoo-img-help" src="../../img/rocketdoo-docs-help.png" /></p>
+<p>Para lo que no es soporte —consultas comerciales, o la empresa en sí— está
+<a href="https://hdmsoft.com.ar/contacto/" target="_blank">hdmsoft.com.ar/contacto</a>.</p>
 
 
 

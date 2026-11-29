@@ -1,6 +1,6 @@
 # ¡Bienvenido a RKD como ROCKETDOO!
 
-> **Versión 3.15** de ROCKETDOO — los parámetros de rendimiento de Odoo configurables por entorno, además de sembrar una instancia en el VPS con tu base de desarrollo, un pre-flight que frena un deploy antes de que rompa, Enterprise y repos de terceros que llegan al servidor, HTTPS en el VPS y Odoo 20.
+> **Versión 3.17** de ROCKETDOO — el `requirements.txt` de tu proyecto instalado en todos los lugares donde se construye Odoo, un Gitman que por fin llega a Odoo, y un proxy inverso que responde en vez de servir 404 — además de los parámetros de rendimiento por entorno, sembrar una instancia en el VPS con tu base de desarrollo y Odoo 20.
 
 ![rocketdoo-welcome](../img/rkd-v3.png)
 
@@ -10,6 +10,74 @@ Rocketdoo es un framework desarrollado en Python que tiene como objetivo proporc
 
 Con Rocketdoo podrás desplegar, en simples pasos, uno o varios entornos para desarrollar en Odoo, en todas sus ediciones y versiones.  
 Te permitirá crear nuevos módulos o funcionalidades tanto para la edición Enterprise como para la edición Community.
+
+## Novedades en las versiones 3.16 y 3.17
+
+Tres entregas de arreglos, y lo que cambian es lo que obtenés más que lo que escribís: ningún
+comando nuevo, ninguna pantalla nueva — pero un archivo nuevo que el build ahora lee, un proxy
+inverso que deja de servir 404, un Gitman que por fin llega a Odoo, y un botón más en el Panel.
+
+### 📦 El `requirements.txt` de tu proyecto se instala
+
+> **Nuevo en la 3.16.** Poné un `requirements.txt` en la raíz de tu proyecto y los paquetes Python
+> que necesitan tus propios módulos se instalan en todos los lugares donde Rocketdoo construye Odoo:
+> en local, en un VPS Docker y en un VPS nativo. Hasta la 3.16 el archivo se ignoraba por completo.
+
+Un módulo que declara `external_dependencies` en su manifiesto se desplegaba en verde y después
+fallaba en runtime con `ModuleNotFoundError` — la pantalla de login respondiendo y ninguna base
+funcionando.
+
+Después de instalar viene un chequeo de que Odoo todavía importa, porque una dependencia tuya puede
+actualizar un paquete del que depende el propio Odoo: `authlib` trae un `cryptography` más nuevo,
+deja incompatible al `pyOpenSSL` que instaló apt, y Odoo deja de importar del todo. El build ahora se
+detiene ahí y nombra la solución, en vez de entregarte un contenedor que no va a levantar.
+
+>>> [Los tres caminos, qué tiene que hacer un proyecto anterior a la 3.16, y el arreglo con `pyopenssl`](command.md#dependencias-del-proyecto-requirementstxt)
+
+### 🌐 Traefik responde en vez de servir 404
+
+> **Arreglado en la 3.16.1.** Traefik infiere el servicio de un router sólo cuando el contenedor
+> declara exactamente uno, y el de Rocketdoo declara dos — Odoo y longpolling. Tres de los seis
+> routers que escribe no decían cuál, así que Traefik los descartaba.
+
+En la práctica: **`rkd traefik on --mode local` escribía todos los archivos, levantaba el proxy,
+informaba éxito y después servía 404 para todo** — y lo venía haciendo desde la 3.1.5. En
+`production`, el HTTP pelado devolvía 404 en vez de redirigir a HTTPS. El certificado se emitía
+igual, que es por lo que tardó tanto en notarse.
+
+Un proyecto configurado antes de la 3.16.1 necesita `rkd traefik off` y después `on` de nuevo, porque
+habilitar se niega a pisar un override que ya existe. Una instancia desplegada sólo necesita un
+redeploy.
+
+### 📚 El Gitman de la GUI por fin llega a Odoo
+
+> **Nuevo en la 3.17.** Agregar un repositorio desde la GUI escribía `gitman.yaml` y nada más: se
+> clonaba al construir y Odoo no lo veía nunca, porque nada lo agregaba al `addons_path`.
+
+Guardar Gitman ahora sincroniza ese path en las dos direcciones, y repara un `Dockerfile` que no
+corre `gitman install` — el caso de un proyecto creado sin repositorios de terceros, que hasta ahora
+no podía ganarlos nunca. Quitar un repositorio además limpia su ruta, cosa que antes no pasaba.
+
+**Esa limpieza es un cambio de comportamiento:** el primer guardado después de actualizar saca las
+rutas de Gitman que ya no corresponden a ningún repositorio, y una ruta que hayas agregado a mano
+directamente bajo la raíz de Gitman se ve exactamente igual que un resto viejo.
+
+>>> [Qué toca la poda, y las cuatro guardas que la acotan](command.md#repos-de-terceros-rkd-gitman)
+
+### 🔁 Construir y Reconstruir son dos botones distintos
+
+> **Nuevo en la 3.17.** El único botón de build del Panel corría un `docker compose build` pelado e
+> informaba `build completed` mientras Odoo seguía sirviendo la imagen anterior.
+
+![El Panel, con Construir y Reconstruir uno al lado del otro](../img/gui-dashboard-es.png)
+
+**Construir** construye la imagen; **Reconstruir** la construye y recrea los contenedores, que es lo
+que hace `rkd build --rebuild`. Los dos muestran su salida en vivo ahora, una actualización de módulo
+y una reconstrucción se niegan a correr a la vez, e iniciar o reiniciar desde la GUI sincroniza
+primero el `addons_path` — cosa que el endpoint REST venía haciendo, mientras el botón que la
+interfaz usaba de verdad no la hacía.
+
+---
 
 ## Novedades en la versión 3.15
 

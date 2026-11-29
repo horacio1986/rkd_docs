@@ -41,6 +41,13 @@ en la carpeta **external_addons**, ubicada en:
 
 El archivo `gitman.yaml` se genera automáticamente al proporcionar la información de los repositorios durante el lanzamiento de Rocketdoo.
 
+Después no hace falta editarlo a mano. `rkd gitman init` lo crea sobre un proyecto existente y lo
+engancha al `odoo.conf` y al `Dockerfile`, y la GUI lo edita desde la pantalla **Módulos**. Desde la
+3.17 cualquiera de los dos caminos además mantiene el `addons_path` al día con lo que el archivo
+declara, que es lo que hace que los módulos clonados sean alcanzables.
+
+>>> [`rkd gitman` y qué cambió en la 3.17](command.md#repos-de-terceros-rkd-gitman)
+
 ### Resumen
 
 El uso de *Gitman* es especialmente útil cuando se trabaja con **paquetes de módulos**,  

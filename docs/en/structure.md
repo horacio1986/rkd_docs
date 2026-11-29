@@ -72,6 +72,13 @@ However, do not worry, as you typically will not need to modify this file manual
 | `.rkd/traefik.yaml` | The local reverse proxy configuration written by `rkd traefik on`. |
 | `.rkd/secrets/` | Generated credentials — **never share this directory.** |
 
+Two files in the project root are worth naming on their own:
+
+| File | What it is for |
+|---|---|
+| `requirements.txt` | The Python packages your own modules need (3.16). Optional, and installed wherever Rocketdoo builds Odoo — locally and on the VPS. See [Project dependencies](command.md#project-dependencies-requirementstxt). |
+| `gitman.yaml` | The external Odoo repositories the project pulls in. See [Third-party repos](command.md#third-party-repos-rkd-gitman). |
+
 `rkd scaffold` adds five of those paths to `.gitignore` — `.rkd/secrets/`, `.rkd/instance.yaml`,
 `.rkd/deploy.yaml`, `.rkd/deploy_backups/` and `.rkd/deploy.log` — and `rkd info` prints a **Secrets
 at risk** panel when that coverage is missing. Note that `.rkd/traefik.yaml` is *not* among them: it
@@ -93,10 +100,18 @@ VPS deploy renders, and `deploy/` the ones the module deploy uses. You do not no
 > **Since 3.5.** Odoo reads a static `addons_path`, so a module sitting at
 > `addons/oca/web_responsive` was invisible unless that subdirectory was listed explicitly.
 
-`rkd up`, `rkd restart`, `rkd build --rebuild` and `rkd ci prepare` now keep the path in step with
-what is actually under `addons/`, and `rkd info` warns about a stale path without writing to it.
-Entries that are not Rocketdoo's own — Odoo's default, `enterprise`, Gitman's `external_addons`, any
-path you added — are kept exactly as they are, in order.
+`rkd up`, `rkd restart`, `rkd build --rebuild` and `rkd ci prepare` keep the path in step with what
+is actually under `addons/`, and `rkd info` warns about a stale path without writing to it. Entries
+that are not Rocketdoo's own — Odoo's default, `enterprise`, any path you added — are kept exactly as
+they are, in order. The GUI's **Start**, **Restart** and **Rebuild** do the same — since 3.17: until
+then the button the interface actually used went through a different path that did not sync.
+
+> **Gitman's paths are the exception since 3.17.** Saving Gitman — from `rkd gitman init`, `rkd init`
+> or the GUI — now syncs its block of the `addons_path` in both directions: it adds
+> the repositories it clones and removes the ones that are no longer there. A path you added by hand
+> directly under the Gitman root looks the same as a leftover and is removed with them. Paths deeper
+> than that root are left alone. See
+> [Third-party repos](command.md#third-party-repos-rkd-gitman).
 
 > **If an earlier version broke your `addons_path`, 3.10.1 repairs it.** `config/odoo.conf` is an INI
 > file, where a value may continue on indented lines. Before 3.10.1 Rocketdoo rewrote only the first

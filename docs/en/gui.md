@@ -115,7 +115,17 @@ Find and move between Rocketdoo projects without restarting the server.
 
 The project at a glance: Odoo version, edition, PostgreSQL version, web port and Gitman shown as
 compact pills, then the service table, then the quick actions (**Start All**, **Restart**, **Stop**,
-**Build**, **Down**).
+**Build**, **Rebuild**, **Down**).
+
+> **Build and Rebuild are not the same thing (3.17).** **Build** only builds the image — the running
+> containers keep serving the previous one. **Rebuild** is `docker compose up -d --build`: it builds
+> the image *and* recreates the containers with it, which is what `rkd build --rebuild` does from the
+> terminal. Until 3.17 the screen offered only one button, it ran a plain `docker compose build`, and
+> it reported `build completed` while Odoo went on serving the old image.
+>
+> Both now stream their output live, and a module **Update** and a **Rebuild** refuse to run at the
+> same time — each tells you the other is in progress rather than interrupting it. Starting,
+> restarting or rebuilding from here syncs the `addons_path` first, exactly as the CLI does.
 
 The screen shows a single primary action depending on state: **Open Odoo** in the top bar when the
 Odoo container is running, **Start All** on the screen itself when it is not.
@@ -154,7 +164,15 @@ Everything about addons in one screen:
   **Update** button per module runs the update with a live log.
 - Nested modules are found too: `oca/web_responsive` in the screenshot lives in a subdirectory, and
   since 3.5 Rocketdoo adds that subdirectory to Odoo's `addons_path` so it is actually reachable.
-- **External repos (Gitman)** — read and edit `gitman.yaml` and trigger a Docker rebuild.
+- **External repos (Gitman)** — read and edit `gitman.yaml` and trigger a Docker rebuild, now with a
+  live log instead of a silent request.
+
+> **Saving here does the whole job since 3.17.** It writes `gitman.yaml`, syncs the Gitman block of
+> the `addons_path` — adding what it clones and removing what is gone — and repairs a `Dockerfile`
+> that does not run `gitman install`, reporting what it changed. Until 3.17 it wrote the file and
+> nothing else, so the repository was cloned and Odoo never saw it. If the `Dockerfile` was edited by
+> hand it says so rather than guessing, and names the two lines to add. See
+> [Third-party repos](command.md#third-party-repos-rkd-gitman).
 
 ### Instances
 
@@ -227,7 +245,8 @@ not a guess.
 - Log streaming uses WebSockets; keep the tab open while you follow logs.
 - No internet access is needed: everything runs locally.
 - Changes made from the GUI (Mailpit, Traefik, Gitman) land in your project files right away
-  (`docker-compose.yaml`, `odoo.conf`, `gitman.yaml`, `.rkd/traefik.yaml`).
+  (`docker-compose.yaml`, `odoo.conf`, `gitman.yaml`, `Dockerfile`, `.rkd/traefik.yaml`). For Gitman
+  and `odoo.conf` that has only been true since 3.17.
 - **Since 3.2** the API only accepts browser requests from the GUI's own origin — the host and port
   it was started on, so `--port` and `--host` keep working. Earlier versions accepted any origin:
   while `rkd gui` was running, any page you visited could list your filesystem and stop your
