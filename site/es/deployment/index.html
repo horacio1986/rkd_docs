@@ -945,6 +945,49 @@ framework por defecto buscara los modulos en dicho directorio.</p>
 </blockquote>
 <hr />
 <h2 id="comandos-para-los-despliegues">Comandos para los Despliegues:</h2>
+<p>Cada subcomando existe también como alias de nivel raíz, que es lo que lista <code>rkd --help</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Subcomando</th>
+<th>Alias</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rkd deploy init [-f/--force]</code></td>
+<td><code>rkd deploy-init</code></td>
+<td>Crear <code>.rkd/deploy.yaml</code> con el asistente</td>
+</tr>
+<tr>
+<td><code>rkd deploy config [-e/--edit]</code></td>
+<td><code>rkd deploy-config</code></td>
+<td>Ver la configuración, o abrirla en tu editor</td>
+</tr>
+<tr>
+<td><code>rkd deploy targets</code></td>
+<td>—</td>
+<td>Listar los destinos configurados con su estado</td>
+</tr>
+<tr>
+<td><code>rkd deploy list-modules [-p RUTA] [-a/--all]</code></td>
+<td><code>rkd deploy-list</code></td>
+<td>Listar los módulos que hay bajo <code>addons/</code></td>
+</tr>
+<tr>
+<td><code>rkd deploy validate [-p RUTA]</code></td>
+<td><code>rkd deploy-validate</code></td>
+<td>Validar los módulos antes de mandarlos</td>
+</tr>
+<tr>
+<td><code>rkd deploy run -t NOMBRE [-m MOD]… [--dry-run] [--skip-backup] [--skip-validation] [-y/--yes]</code></td>
+<td><code>rkd deploy-run</code></td>
+<td>Desplegar a un destino</td>
+</tr>
+</tbody>
+</table>
+<p>Ojo que el alias de <code>list-modules</code> es <code>deploy-list</code>, no <code>deploy-list-modules</code>.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>rkd deploy --help
 </span></code></pre></div>
 <ul>

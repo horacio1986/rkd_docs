@@ -324,6 +324,67 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#whats-new-in-316-and-317" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's New in 3.16 and 3.17
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What&#39;s New in 3.16 and 3.17">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#your-projects-requirementstxt-is-installed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📦 Your project's requirements.txt is installed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#traefik-answers-instead-of-serving-404" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🌐 Traefik answers instead of serving 404
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gitman-from-the-gui-finally-reaches-odoo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📚 Gitman from the GUI finally reaches Odoo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-and-rebuild-are-two-different-buttons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔁 Build and Rebuild are two different buttons
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#whats-new-in-315" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1069,6 +1130,67 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#whats-new-in-316-and-317" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's New in 3.16 and 3.17
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What&#39;s New in 3.16 and 3.17">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#your-projects-requirementstxt-is-installed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📦 Your project's requirements.txt is installed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#traefik-answers-instead-of-serving-404" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🌐 Traefik answers instead of serving 404
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gitman-from-the-gui-finally-reaches-odoo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📚 Gitman from the GUI finally reaches Odoo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-and-rebuild-are-two-different-buttons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔁 Build and Rebuild are two different buttons
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#whats-new-in-315" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1447,13 +1569,77 @@
 
 <h1 id="welcome-to-rkd-as-rocketdoo">Welcome to RKD as ROCKETDOO!</h1>
 <blockquote>
-<p><strong>Version 3.15</strong> of ROCKETDOO — Odoo's performance settings configurable per environment, on top of seeding a VPS instance with your development database, a pre-flight that stops a deploy before it breaks, Enterprise and third-party repos that reach the server, HTTPS on the VPS, and Odoo 20.</p>
+<p><strong>Version 3.17</strong> of ROCKETDOO — your project's <code>requirements.txt</code> installed wherever Odoo is built, Gitman that actually reaches Odoo, and a reverse proxy that answers instead of serving 404 — on top of per-environment performance settings, seeding a VPS instance with your development database, and Odoo 20.</p>
 </blockquote>
 <p><img alt="rocketdoo-welcome" src="img/rkd-v3.png" /></p>
 <p><strong>Rocketdoo is a development and delivery platform for Odoo teams that standardizes, automates, and abstracts the lifecycle of Odoo environments, from local development all the way to deployment.</strong></p>
 <p>Rocketdoo is a Python-based framework designed to provide a fast and efficient development environment.</p>
 <p>With Rocketdoo, you can deploy one or several environments for Odoo development in just a few simple steps.
 It allows you to create new modules or features for both the Enterprise and Community editions.</p>
+<h2 id="whats-new-in-316-and-317">What's New in 3.16 and 3.17</h2>
+<p>Three releases of fixes, and three of them change what you get rather than what you type: no new
+commands, no new screens — but one new file the build now reads, a reverse proxy that stops serving
+404, and a Gitman that finally reaches Odoo.</p>
+<h3 id="your-projects-requirementstxt-is-installed">📦 Your project's <code>requirements.txt</code> is installed</h3>
+<blockquote>
+<p><strong>New in 3.16.</strong> Drop a <code>requirements.txt</code> in the root of your project and the Python packages your
+own modules need are installed wherever Rocketdoo builds Odoo: locally, on a Docker VPS and on a
+native VPS. Until 3.16 the file was ignored entirely.</p>
+</blockquote>
+<p>A module that declares <code>external_dependencies</code> in its manifest used to deploy green and then fail at
+runtime with <code>ModuleNotFoundError</code> — the login page answering, not a single database working.</p>
+<p>The install is followed by a check that Odoo still imports, because a dependency of yours can
+upgrade a package Odoo itself relies on: <code>authlib</code> pulls a newer <code>cryptography</code> and strands the
+<code>pyOpenSSL</code> that apt installed, and Odoo stops importing altogether. The build now stops there and
+names the fix instead of handing you a container that will not start.</p>
+<blockquote>
+<blockquote>
+<blockquote>
+<p><a href="command/#project-dependencies-requirementstxt">The three paths, what a pre-3.16 project has to do, and the <code>pyopenssl</code> fix</a></p>
+</blockquote>
+</blockquote>
+</blockquote>
+<h3 id="traefik-answers-instead-of-serving-404">🌐 Traefik answers instead of serving 404</h3>
+<blockquote>
+<p><strong>Fixed in 3.16.1.</strong> Traefik only infers a router's service when the container declares exactly
+one, and Rocketdoo's declares two — Odoo and longpolling. Three of the six routers it writes did
+not say which, so Traefik discarded them.</p>
+</blockquote>
+<p>In practice: <strong><code>rkd traefik on --mode local</code> wrote every file, started the proxy, reported success
+and then served 404 for everything</strong> — and had done so since 3.1.5. In <code>production</code>, plain HTTP
+returned 404 instead of redirecting to HTTPS. The certificate still got issued, which is why it took
+this long to notice.</p>
+<p>A project configured before 3.16.1 needs <code>rkd traefik off</code> and then <code>on</code> again, because enabling
+refuses to overwrite an existing override. A deployed instance only needs a redeploy.</p>
+<h3 id="gitman-from-the-gui-finally-reaches-odoo">📚 Gitman from the GUI finally reaches Odoo</h3>
+<blockquote>
+<p><strong>New in 3.17.</strong> Adding a repository from the GUI used to write <code>gitman.yaml</code> and nothing else: it
+was cloned at build time and Odoo never saw it, because nothing added it to the <code>addons_path</code>.</p>
+</blockquote>
+<p>Saving Gitman now syncs that path in both directions, and repairs a <code>Dockerfile</code> that does not run
+<code>gitman install</code> — the case of a project created without third-party repositories, which until now
+could never gain them. Removing a repository cleans its path up too, which it never did before.</p>
+<p><strong>That cleanup is a behaviour change:</strong> the first save after upgrading removes Gitman paths that no
+longer correspond to a repository, and a path you added by hand directly under the Gitman root looks
+exactly like a leftover.</p>
+<blockquote>
+<blockquote>
+<blockquote>
+<p><a href="command/#third-party-repos-rkd-gitman">What the prune touches, and the four guards that bound it</a></p>
+</blockquote>
+</blockquote>
+</blockquote>
+<h3 id="build-and-rebuild-are-two-different-buttons">🔁 Build and Rebuild are two different buttons</h3>
+<blockquote>
+<p><strong>New in 3.17.</strong> The Dashboard's one build button ran a plain <code>docker compose build</code> and reported
+<code>build completed</code> while Odoo went on serving the previous image.</p>
+</blockquote>
+<p><img alt="The Dashboard, with Build and Rebuild side by side" src="img/gui-dashboard-en.png" /></p>
+<p><strong>Build</strong> builds the image; <strong>Rebuild</strong> builds it and recreates the containers, which is what
+<code>rkd build --rebuild</code> does. Both stream their output live now, a module update and a rebuild refuse
+to run at the same time, and starting or restarting from the GUI syncs the <code>addons_path</code> first —
+something this documentation claimed for two years before it was true.</p>
+<hr />
 <h2 id="whats-new-in-315">What's New in 3.15</h2>
 <h3 id="odoos-performance-settings-per-environment">⚙️ Odoo's performance settings, per environment</h3>
 <blockquote>

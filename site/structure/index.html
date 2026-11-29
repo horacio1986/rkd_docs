@@ -927,6 +927,25 @@ Odoo and Docker read, lives in the hidden <code>.rkd/</code> directory.</p>
 </tr>
 </tbody>
 </table>
+<p>Two files in the project root are worth naming on their own:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>The Python packages your own modules need (3.16). Optional, and installed wherever Rocketdoo builds Odoo — locally and on the VPS. See <a href="../command/#project-dependencies-requirementstxt">Project dependencies</a>.</td>
+</tr>
+<tr>
+<td><code>gitman.yaml</code></td>
+<td>The external Odoo repositories the project pulls in. See <a href="../command/#third-party-repos-rkd-gitman">Third-party repos</a>.</td>
+</tr>
+</tbody>
+</table>
 <p><code>rkd scaffold</code> adds five of those paths to <code>.gitignore</code> — <code>.rkd/secrets/</code>, <code>.rkd/instance.yaml</code>,
 <code>.rkd/deploy.yaml</code>, <code>.rkd/deploy_backups/</code> and <code>.rkd/deploy.log</code> — and <code>rkd info</code> prints a <strong>Secrets
 at risk</strong> panel when that coverage is missing. Note that <code>.rkd/traefik.yaml</code> is <em>not</em> among them: it
@@ -946,11 +965,18 @@ VPS deploy renders, and <code>deploy/</code> the ones the module deploy uses. Yo
 <p><strong>Since 3.5.</strong> Odoo reads a static <code>addons_path</code>, so a module sitting at
 <code>addons/oca/web_responsive</code> was invisible unless that subdirectory was listed explicitly.</p>
 </blockquote>
-<p><code>rkd up</code>, <code>rkd restart</code>, <code>rkd build --rebuild</code> and <code>rkd ci prepare</code> now keep the path in step with
-what is actually under <code>addons/</code>, and <code>rkd info</code> warns about a stale path without writing to it.
-Entries that are not Rocketdoo's own — Odoo's default, <code>enterprise</code>, Gitman's <code>external_addons</code>, any
-path you added — are kept exactly as they are, in order.</p>
+<p><code>rkd up</code>, <code>rkd restart</code>, <code>rkd build --rebuild</code> and <code>rkd ci prepare</code> keep the path in step with what
+is actually under <code>addons/</code>, and <code>rkd info</code> warns about a stale path without writing to it. Entries
+that are not Rocketdoo's own — Odoo's default, <code>enterprise</code>, any path you added — are kept exactly as
+they are, in order. The GUI's <strong>Start</strong>, <strong>Restart</strong> and <strong>Rebuild</strong> do the same; until 3.17 they did
+not, although this page said otherwise.</p>
 <blockquote>
+<p><strong>Gitman's paths are the exception since 3.17.</strong> Saving Gitman — from <code>rkd gitman init</code>, <code>rkd init</code>,
+<code>rkd ci prepare</code> or the GUI — now syncs its block of the <code>addons_path</code> in both directions: it adds
+the repositories it clones and removes the ones that are no longer there. A path you added by hand
+directly under the Gitman root looks the same as a leftover and is removed with them. Paths deeper
+than that root are left alone. See
+<a href="../command/#third-party-repos-rkd-gitman">Third-party repos</a>.</p>
 <p><strong>If an earlier version broke your <code>addons_path</code>, 3.10.1 repairs it.</strong> <code>config/odoo.conf</code> is an INI
 file, where a value may continue on indented lines. Before 3.10.1 Rocketdoo rewrote only the first
 line and left the continuations orphaned, and Odoo silently dropped the whole entry — on one real
