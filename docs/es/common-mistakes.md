@@ -55,4 +55,4 @@ Si lo haces correctamente, deberías ver la pantalla de bienvenida de **ROCKETDO
 
 ---
 
-Para asistencia adicional, escribe a la [Mesa de Ayuda](helpdesk.md): `customer-care@hdmsoft.com.ar`.
+Para asistencia adicional, escribe a la [Mesa de Ayuda](helpdesk.md): `rkd-help@hdmsoft.com.ar`.

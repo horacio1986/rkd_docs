@@ -55,4 +55,4 @@ If done correctly, you should see the **ROCKETDOO** welcome screen as below:
 
 ---
 
-For further assistance, write to the [Help Desk](helpdesk.md) at `customer-care@hdmsoft.com.ar`.
+For further assistance, write to the [Help Desk](helpdesk.md) at `rkd-help@hdmsoft.com.ar`.

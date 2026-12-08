@@ -1,6 +1,6 @@
 # ¡Bienvenido a RKD como ROCKETDOO!
 
-> **Versión 3.17** de ROCKETDOO — el `requirements.txt` de tu proyecto instalado en todos los lugares donde se construye Odoo, un Gitman que por fin llega a Odoo, y un proxy inverso que responde en vez de servir 404 — además de los parámetros de rendimiento por entorno, sembrar una instancia en el VPS con tu base de desarrollo y Odoo 20.
+> **Versión 3.18** de ROCKETDOO — refrescá un entorno desplegado desde otro o desde un backup con `rkd instance import-db` — además del `requirements.txt` de tu proyecto instalado en todos los lugares donde se construye Odoo, un Gitman que llega a Odoo, un proxy inverso que responde, los parámetros de rendimiento por entorno y Odoo 20.
 
 ![rocketdoo-welcome](../img/rkd-v3.png)
 
@@ -10,6 +10,34 @@ Rocketdoo es un framework desarrollado en Python que tiene como objetivo proporc
 
 Con Rocketdoo podrás desplegar, en simples pasos, uno o varios entornos para desarrollar en Odoo, en todas sus ediciones y versiones.  
 Te permitirá crear nuevos módulos o funcionalidades tanto para la edición Enterprise como para la edición Community.
+
+## Novedades en la versión 3.18
+
+### 🗃️ Importar una base a un entorno desplegado
+
+> **Nuevo en la 3.18.** `rkd instance import-db` reemplaza la base y el filestore de un entorno con
+> los de otro entorno o con un archivo. Refrescar staging desde producción es un solo comando.
+
+~~~
+rkd instance import-db --env stage --from-env prod
+rkd instance import-db --env prod --file backup.zip
+~~~
+
+![La pantalla Instancias, con la fila de importación en cada entorno](../img/gui-instances-es.png)
+
+La fuente no se toca: lo único que cambia es el destino, y su Odoo se detiene para el restore y se
+vuelve a levantar. Los usuarios y las contraseñas pasan a ser los de la fuente, que es la parte que
+conviene recordar antes de intentar entrar después. En `prod` hay que escribir `prod` para confirmar.
+
+Lee un zip de Odoo, un dump custom de `pg_dump` o un `.sql` pelado, reconociendo el formato por el
+contenido y no por la extensión — y sólo archivos en los que confíes, porque el SQL que viene adentro
+se restaura con privilegios altos. Lo mismo está disponible desde la pantalla **Instancias** de la
+GUI, con la salida en vivo; desde la **3.18.1** esa página pregunta antes de que te vayas con una
+importación a medias y toma una ruta de Windows pegada del Explorador.
+
+>>> [Los flags, las confirmaciones, y en qué se diferencia de sembrar](command.md#importar-una-base-a-un-entorno)
+
+---
 
 ## Novedades en las versiones 3.16 y 3.17
 
