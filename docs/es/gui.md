@@ -192,6 +192,27 @@ de Odoo, tipo de despliegue y ruta remota, más **Desplegar** y la casilla **Sim
 > editando el archivo. Desde la 3.15, guardar un entorno acá conserva el bloque `resources` existente
 > en vez de borrarlo. Ver [Afinar Odoo por entorno](command.md#afinar-odoo-por-entorno).
 
+> **Nuevo en la 3.18.** Cada tarjeta lleva además una fila de importación: un selector que ofrece
+> **Desde &lt;entorno&gt;** —el otro entorno del mismo servidor— o **Un archivo**, que descubre un
+> campo para la ruta absoluta de un zip de Odoo, un `.dump` o un `.sql`, y al lado un botón
+> **Importar base**. Es [`rkd instance import-db`](command.md#importar-una-base-a-un-entorno) desde el
+> navegador, con la salida en vivo en una terminal debajo de las tarjetas. Confirmar es escribir el
+> nombre del entorno, y **la casilla Simulación (dry run) que ya tenía la tarjeta gobierna también la
+> importación**: tildada, corre el pre-flight, no cambia nada y no pregunta nada.
+>
+> **Desde la 3.18.1** la página pregunta antes de que te vayas con una importación en curso (el
+> cartel es del navegador, no de Rocketdoo), y el campo del archivo acepta una ruta de Windows pegada
+> del Explorador —`C:\Users\yo\db.zip`, comillas incluidas—, traduciéndola a su equivalente en WSL.
+> Esa traducción es de la GUI y sólo tiene sentido bajo WSL: `rkd instance import-db --file` en la
+> línea de comandos quiere una ruta que entienda su propia shell.
+>
+> **En la 3.18.0, actualizá antes de usar esto.** Refrescar la página o cambiar de proyecto durante
+> una importación remontaba la terminal, lo que reabría el socket — y como la GUI llama a la CLI con
+> `--yes`, eso lanzaba una segunda importación sin preguntar nada.
+
+> **Un entorno cuya contraseña vive en una variable de entorno necesita que la exportes antes de
+> arrancar `rkd gui`.** Si no, la importación se rechaza antes de lanzar nada.
+
 > **Nuevo en la 3.14.** Cada tarjeta lleva además un selector **Base de datos de origen**: `Ninguna —
 > base nueva de cero (recomendado)`, o alguna de tus bases locales para restaurar en ese entorno.
 > Elegir una la guarda en el acto; la confirmación llega después, al apretar **Desplegar**, como un

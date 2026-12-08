@@ -1,7 +1,7 @@
 # Help Desk
 
 Support for **Rocketdoo** runs by email. Write to
-<a href="mailto:customer-care@hdmsoft.com.ar">customer-care@hdmsoft.com.ar</a> and the team will pick
+<a href="mailto:rkd-help@hdmsoft.com.ar">rkd-help@hdmsoft.com.ar</a> and the team will pick
 your request up from there — no portal account, no ticket form.
 
 > **The old self-service portal is gone.** Earlier versions of this page pointed at a help desk on

@@ -186,6 +186,27 @@ version, deployment type and remote path, plus **Deploy** and a **Dry run** chec
 > file. Since 3.15, saving an environment here carries an existing `resources` block over instead of
 > wiping it. See [Tuning Odoo per environment](command.md#tuning-odoo-per-environment).
 
+> **New in 3.18.** Each card also carries an import row: a selector offering **From &lt;env&gt;** —
+> the other environment on the same server — or **A file**, which reveals a field for the absolute
+> path of an Odoo zip, a `.dump` or a `.sql`, and an **Import database** button beside it. It is
+> [`rkd instance import-db`](command.md#importing-a-database-into-an-environment) from the browser,
+> with the output streamed into a terminal below the cards. Confirming means typing the environment
+> name, and **the card's existing Dry run checkbox governs the import too** — ticked, it runs the
+> pre-flight, changes nothing and asks nothing.
+>
+> **Since 3.18.1** the page asks before you navigate away while an import is running (the browser's
+> own dialog, not one of Rocketdoo's), and the file field accepts a Windows path pasted from
+> Explorer — `C:\Users\me\db.zip`, quotes included — translating it to its WSL equivalent. That
+> translation is the GUI's, and only makes sense under WSL: `rkd instance import-db --file` on the
+> command line wants a path its own shell understands.
+>
+> **On 3.18.0, upgrade before using this.** Refreshing the page or switching project during an
+> import remounted the terminal, which reopened the socket — and because the GUI calls the CLI with
+> `--yes`, that started a second import without asking anything.
+
+> **An environment whose password lives in an environment variable needs it exported before you
+> start `rkd gui`.** The import is refused before anything runs otherwise.
+
 > **New in 3.14.** Each card also carries a **Seed database** selector: `None — fresh database from
 > scratch (recommended)`, or one of your local databases to restore into that environment. Picking
 > one saves it straight away; the confirmation comes later, when you press **Deploy**, as a prompt

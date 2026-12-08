@@ -1,6 +1,6 @@
 # Welcome to RKD as ROCKETDOO!
 
-> **Version 3.17** of ROCKETDOO — your project's `requirements.txt` installed wherever Odoo is built, Gitman that actually reaches Odoo, and a reverse proxy that answers instead of serving 404 — on top of per-environment performance settings, seeding a VPS instance with your development database, and Odoo 20.
+> **Version 3.18** of ROCKETDOO — refresh a deployed environment from another one or from a backup with `rkd instance import-db` — on top of your project's `requirements.txt` installed wherever Odoo is built, Gitman that reaches Odoo, a reverse proxy that answers, per-environment performance settings and Odoo 20.
 
 ![rocketdoo-welcome](../img/rkd-v3.png)
 
@@ -10,6 +10,34 @@ Rocketdoo is a Python-based framework designed to provide a fast and efficient d
 
 With Rocketdoo, you can deploy one or several environments for Odoo development in just a few simple steps.
 It allows you to create new modules or features for both the Enterprise and Community editions.
+
+## What's New in 3.18
+
+### 🗃️ Import a database into a deployed environment
+
+> **New in 3.18.** `rkd instance import-db` replaces the database and filestore of an environment
+> with another environment's or with a file. Refreshing staging from production is one command.
+
+~~~
+rkd instance import-db --env stage --from-env prod
+rkd instance import-db --env prod --file backup.zip
+~~~
+
+![The Instances screen, with the import row on each environment](../img/gui-instances-en.png)
+
+The source is never touched: only the destination changes, and its Odoo is stopped for the restore
+and started again. The users and passwords become the source's, which is the part worth remembering
+before you sign in afterwards. On `prod` you have to type `prod` to confirm.
+
+It reads an Odoo zip, a `pg_dump` custom dump or a plain `.sql`, recognising the format by content
+rather than by extension — and only files you trust, because the SQL inside is restored with high
+privileges. The same thing is available from the **Instances** screen of the GUI, with the output
+streamed live; since **3.18.1** that page asks before you navigate away mid-import and takes a
+Windows path pasted from Explorer.
+
+>>> [The flags, the confirmations, and how importing differs from seeding](command.md#importing-a-database-into-an-environment)
+
+---
 
 ## What's New in 3.16 and 3.17
 
