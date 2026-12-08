@@ -32,7 +32,7 @@ Verify the installed version to ensure it is version 3; the old version will sti
 rocketdoo --version
 ~~~~
 
-> VERSION "3.17.0"
+> VERSION "3.18.1"
 
 ### Step 5:
 

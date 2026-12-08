@@ -192,6 +192,33 @@ de Odoo, tipo de despliegue y ruta remota, más **Desplegar** y la casilla **Sim
 > editando el archivo. Desde la 3.15, guardar un entorno acá conserva el bloque `resources` existente
 > en vez de borrarlo. Ver [Afinar Odoo por entorno](command.md#afinar-odoo-por-entorno).
 
+> **Nuevo en la 3.18.** Cada tarjeta lleva además una fila de importación: un selector que ofrece
+> **Desde &lt;entorno&gt;** —el otro entorno del mismo servidor— o **Un archivo**, que descubre un
+> campo para la ruta absoluta de un zip de Odoo, un `.dump` o un `.sql`, y al lado un botón
+> **Importar base**. Es [`rkd instance import-db`](command.md#importar-una-base-a-un-entorno) desde el
+> navegador, con la salida en vivo en una terminal debajo de las tarjetas. Confirmar es escribir el
+> nombre del entorno, y **la casilla Simulación (dry run) que ya tenía la tarjeta gobierna también la
+> importación**: tildada, corre el pre-flight, no cambia nada y no pregunta nada.
+>
+> **Desde la 3.18.1** la terminal va debajo de las tarjetas en vez de adentro de una, la página
+> pregunta antes de que salgas o recargues con una importación en curso —el cartel es del navegador,
+> no de Rocketdoo, y no aparece en una simulación ni cuando simplemente cambiás de pantalla dentro de
+> la GUI— y el campo del archivo acepta una ruta de Windows pegada del Explorador,
+> `C:\Users\yo\db.zip`, comillas incluidas, traduciéndola a su equivalente en WSL. Esa traducción
+> es de la GUI y sólo tiene sentido bajo WSL: `rkd instance import-db --file` en la línea de comandos
+> quiere una ruta que entienda su propia shell.
+>
+> **En la 3.18.0, actualizá antes de usar esto.** La terminal vivía adentro de la tarjeta del
+> entorno, y terminar una importación recargaba la lista de tarjetas — lo que remontaba la terminal,
+> reabría su socket y, como la GUI llama a la CLI con `--yes`, lanzaba la importación de nuevo. No
+> hacía falta que tocaras nada: **cada importación que terminaba se relanzaba sola**, una y otra vez,
+> y cada corrida volvía a reemplazar la base del destino. Una segunda importación *mientras* había
+> una en curso ya la rechazaba el servidor; el bucle era lo que pasaba después de cada una. Sacar la
+> terminal de la tarjeta, abajo de la grilla, es lo que lo arregló.
+
+> **Un entorno cuya contraseña vive en una variable de entorno necesita que la exportes antes de
+> arrancar `rkd gui`.** Si no, la importación se rechaza antes de lanzar nada.
+
 > **Nuevo en la 3.14.** Cada tarjeta lleva además un selector **Base de datos de origen**: `Ninguna —
 > base nueva de cero (recomendado)`, o alguna de tus bases locales para restaurar en ese entorno.
 > Elegir una la guarda en el acto; la confirmación llega después, al apretar **Desplegar**, como un

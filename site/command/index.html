@@ -937,6 +937,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#importing-a-database-into-an-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Importing a database into an environment
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-the-import-pre-flight-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the import pre-flight checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#seeding-and-importing-are-different-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seeding and importing are different operations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#installing-traefik-on-the-vps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1467,6 +1500,39 @@
     <span class="md-ellipsis">
       
         The pre-flight, and a dry run that writes nothing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#importing-a-database-into-an-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Importing a database into an environment
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-the-import-pre-flight-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the import pre-flight checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#seeding-and-importing-are-different-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seeding and importing are different operations
       
     </span>
   </a>
@@ -2351,9 +2417,12 @@ production with a development dump. A database the target already serves and Roc
 is never overwritten: the deploy refuses and says so.</p>
 <p>Neutralization differs by target. Both regenerate the database UUID, disable the Mailpit mail
 server — which points at a host that does not exist on the VPS, so leaving it would make every
-outgoing mail fail silently — and repoint <code>web.base.url</code> at the environment's domain, dropping
-<code>web.base.url.freeze</code> so the new value is the one Odoo uses. <strong>Staging only</strong> also disables scheduled actions, mail servers and payment
-providers; doing that to production would stop the crons of the instance you are launching.</p>
+outgoing mail fail silently — drop <code>web.base.url.freeze</code>, and <strong>since 3.18 clear the compiled web
+assets</strong>, which Odoo rebuilds on the first request. When the environment has a <code>domain</code> configured,
+<code>web.base.url</code> is repointed at it; without one it keeps whatever the source had.</p>
+<p><strong>Staging only</strong> also switches off scheduled actions, mail servers, fetchmail and payment providers,
+and clears the Enterprise subscription code — doing that to production would stop the crons of the
+instance you are launching, and give away its subscription.</p>
 <p>The admin password of a seeded database is not replaced — its users keep theirs — and the closing
 panel says so instead of promising a new one.</p>
 <h3 id="tuning-odoo-per-environment">Tuning Odoo per environment</h3>
@@ -2502,13 +2571,189 @@ environment configured to be seeded asks again — on <code>prod</code> you have
 <div class="language-text highlight"><pre><span></span><code><span id="__span-59-1"><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a>rkd instance status
 </span></code></pre></div>
 <p><img alt="rkd instance status" src="../img/term-instance-status.svg" /></p>
+<h3 id="importing-a-database-into-an-environment">Importing a database into an environment</h3>
+<blockquote>
+<p><strong>New in 3.18.</strong> <code>rkd instance import-db</code> replaces the database and filestore of a deployed
+environment, either with those of another environment on the same server or with a file you have.</p>
+</blockquote>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-60-1"><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a>rkd instance import-db --env stage --from-env prod    # copy prod onto stage
+</span><span id="__span-60-2"><a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a>rkd instance import-db --env prod --file backup.zip   # restore a file onto prod
+</span><span id="__span-60-3"><a id="__codelineno-60-3" name="__codelineno-60-3" href="#__codelineno-60-3"></a>rkd instance import-db --env stage --file dump.sql --dry-run
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-e, --env [stage\|prod]</code></td>
+<td><strong>Required.</strong> The environment that <em>receives</em> the database.</td>
+</tr>
+<tr>
+<td><code>--from-env [stage\|prod]</code></td>
+<td>Copy from another environment on the same server.</td>
+</tr>
+<tr>
+<td><code>--file FILE</code></td>
+<td>Restore from an Odoo database zip, a <code>pg_dump</code> custom dump or a <code>.sql</code> file.</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>Run the pre-flight and describe what would happen, changing nothing.</td>
+</tr>
+<tr>
+<td><code>-y, --yes</code></td>
+<td>Skip the confirmation prompt.</td>
+</tr>
+</tbody>
+</table>
+<p><code>--from-env</code> and <code>--file</code> are mutually exclusive, and one of them is required. <code>--from-env</code> has to
+name an environment other than <code>--env</code>.</p>
+<p><strong>The source is never touched.</strong> Only the destination changes: its database and its filestore are
+replaced, and Odoo there is stopped for the restore and started again afterwards.</p>
+<blockquote>
+<p><strong>The users and passwords become the source's.</strong> Importing prod onto stage means signing in to
+stage with prod's credentials — the old database is not kept anywhere.</p>
+<p><strong>Confirmation is proportional to what you are about to overwrite.</strong> On <code>stage</code> the prompt defaults
+to no. On <code>prod</code> you have to type <code>prod</code> literally, under a warning that the data of production
+cannot be recovered afterwards.</p>
+</blockquote>
+<p>A file is recognised by its content, not by its extension, and an archive with a single bad member
+is rejected whole rather than partly unpacked.</p>
+<p>The destination is neutralized exactly as a seeded one is, and by the same rule — see
+<a href="#seeding-an-environment-with-a-local-database">the list under seeding</a>. <strong>Only an import into
+<code>stage</code></strong> switches off crons, mail servers, fetchmail and payment providers and clears the Enterprise
+subscription code; an import into <code>prod</code> leaves all of that running.</p>
+<blockquote>
+<p><strong>There is no backup and no rollback.</strong> The destination database is dropped before the new one is
+restored, so it is gone the moment the import starts — nothing keeps a copy. If the restore fails
+halfway, Rocketdoo drops the half-restored database and starts Odoo again, which leaves the
+environment running with no database at all until you import something that works.</p>
+<p><strong>Only import files you trust.</strong> With <code>--file</code>, the SQL inside is restored with high privileges —
+as the PostgreSQL superuser on the Docker path, as <code>postgres</code> on the native one. A legitimate
+<code>pg_dump</code> may legitimately contain <code>COPY … TO PROGRAM</code> or <code>CREATE EXTENSION</code>, so filtering it would
+break good backups and Rocketdoo does not filter it; it is the same trust model under which Odoo
+restores its own zip. What <em>is</em> validated are the paths inside the zip and the file name. So: a
+backup you took from your own server, not one somebody sent you. <code>--from-env</code> does not carry this
+risk, because the source is a database already running on your own server.</p>
+</blockquote>
+<h3 id="what-the-import-pre-flight-checks">What the import pre-flight checks</h3>
+<p>Like the deploy, the import opens with a read-only pre-flight — local checks first, and only if they
+pass, one SSH session. Every one of them blocks; there are no warnings. <strong>Four of them only run with
+<code>--from-env</code></strong>, which is worth knowing because it means the <code>--file</code> path is checked less:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What it refuses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>database identifiers</code></td>
+<td>A <code>db_user</code> or <code>db_name</code> PostgreSQL would not accept</td>
+</tr>
+<tr>
+<td><code>same host</code></td>
+<td><em>(<code>--from-env</code>)</em> The two environments are on different servers — download a dump and use <code>--file</code>. It compares the host and port as written in <code>instance.yaml</code>, so the same machine spelled once as an IP and once as a name counts as two</td>
+</tr>
+<tr>
+<td><code>native pair</code></td>
+<td><em>(<code>--from-env</code>)</em> Two <code>native</code> environments on one host: they share the Odoo service, so stopping it would stop both</td>
+</tr>
+<tr>
+<td><code>odoo version</code></td>
+<td>A database from a different Odoo series than the destination runs. With <code>--file</code> it can only tell for an Odoo zip, which carries a <code>manifest.json</code>: a <code>.sql</code> or a custom dump says nothing about its series and the check passes without comparing</td>
+</tr>
+<tr>
+<td><code>import file</code></td>
+<td>A file that is not an Odoo zip, a custom dump or a <code>.sql</code></td>
+</tr>
+<tr>
+<td><code>vps connection</code></td>
+<td>A server that does not answer</td>
+</tr>
+<tr>
+<td><code>destination</code></td>
+<td>An environment that is not deployed — <strong>this command starts nothing</strong></td>
+</tr>
+<tr>
+<td><code>source database</code></td>
+<td><em>(<code>--from-env</code>)</em> A database that is not on that server</td>
+</tr>
+<tr>
+<td><code>postgresql version</code></td>
+<td><em>(<code>--from-env</code>)</em> The source environment runs a PostgreSQL newer than the destination's. It compares the two live servers, never the contents of a dump</td>
+</tr>
+<tr>
+<td><code>disk space</code></td>
+<td>Less than 5 GiB plus twice the size being imported</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>With <code>--file</code>, nothing checks the PostgreSQL version.</strong> That comparison exists only between two
+environments. A dump taken from a newer PostgreSQL than the destination runs will fail during the
+restore — and by then the old database is already gone.</p>
+</blockquote>
+<p>Two things are reported afterwards without blocking: an import that carries no filestore, which
+means missing attachments, and a restore that ignored some statements — usually roles and ACLs, but
+worth comparing against the source.</p>
+<blockquote>
+<p><strong>The secrets file stops describing the admin.</strong> After an import, <code>.rkd/secrets/instance_&lt;env&gt;_db.env</code>
+no longer matches the users of the database that environment now serves — those came with the
+source.</p>
+<p><strong>The mark it leaves changes what a later deploy does.</strong> An import writes the same
+<code>rkd.seeded_from</code> mark a seed does, so a later <code>rkd instance deploy</code> of that environment sees the
+database as already seeded and leaves it alone. Importing protects what you imported from being
+overwritten by a redeploy.</p>
+</blockquote>
+<h3 id="seeding-and-importing-are-different-operations">Seeding and importing are different operations</h3>
+<p>They both put an existing database on a server, so it is worth being explicit about which one you
+want:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><a href="#seeding-an-environment-with-a-local-database"><code>seed_database</code></a></th>
+<th><code>rkd instance import-db</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>When it runs</td>
+<td>On <code>rkd instance deploy</code>, once per environment</td>
+<td>Any time, as often as you like</td>
+</tr>
+<tr>
+<td>Where the data comes from</td>
+<td>A database on <strong>your machine</strong></td>
+<td><strong>Another environment</strong> on the same server, or a file</td>
+</tr>
+<tr>
+<td>What it does to an existing database</td>
+<td>Refuses one that already serves an Odoo it did not seed</td>
+<td><strong>Replaces it</strong> — that is the point</td>
+</tr>
+<tr>
+<td>Neutralization</td>
+<td>Yes, and it differs by target</td>
+<td>The same, and it also differs by target</td>
+</tr>
+</tbody>
+</table>
+<p>In short: seeding is how a <em>new</em> environment starts with real data; importing is how an environment
+that already exists gets <em>different</em> data — refreshing staging from production being the usual case.</p>
 <h3 id="installing-traefik-on-the-vps">Installing Traefik on the VPS</h3>
 <blockquote>
 <p><strong>New in 3.12.</strong> The Odoo container only exposes its port. Something has to answer on 80 and 443
 and obtain the certificate, and that is Traefik.</p>
 </blockquote>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-60-1"><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a>rkd instance traefik --env prod
-</span><span id="__span-60-2"><a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a>rkd instance traefik --env stage --traefik-dir /opt/traefik --email ops@example.com
+<div class="language-text highlight"><pre><span></span><code><span id="__span-61-1"><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a>rkd instance traefik --env prod
+</span><span id="__span-61-2"><a id="__codelineno-61-2" name="__codelineno-61-2" href="#__codelineno-61-2"></a>rkd instance traefik --env stage --traefik-dir /opt/traefik --email ops@example.com
 </span></code></pre></div>
 <p>It installs Traefik on that environment's server — once per host — with the same configuration <code>rkd
 traefik</code> renders locally, reading <code>host</code>, <code>user</code> and the Let's Encrypt address from
@@ -2531,7 +2776,7 @@ nothing answers it names <code>rkd instance traefik --env &lt;env&gt;</code> as 
 <ul>
 <li>Start the GUI on the default port (8070):</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-61-1"><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a>rkd gui
+<div class="language-text highlight"><pre><span></span><code><span id="__span-62-1"><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a>rkd gui
 </span></code></pre></div>
 <blockquote>
 <p><strong>Since 3.4, read the URL it prints.</strong> Every run generates a session token and the GUI does not
@@ -2549,17 +2794,17 @@ a free port, and exits with an error.</p>
 <ul>
 <li>Start the GUI on a custom port:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-62-1"><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a>rkd gui --port 9090
+<div class="language-text highlight"><pre><span></span><code><span id="__span-63-1"><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a>rkd gui --port 9090
 </span></code></pre></div>
 <ul>
 <li>Start the GUI and open the browser automatically:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-63-1"><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a>rkd gui --open
+<div class="language-text highlight"><pre><span></span><code><span id="__span-64-1"><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a>rkd gui --open
 </span></code></pre></div>
 <ul>
 <li>Start the GUI for a project in a specific directory:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-64-1"><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a>rkd gui --cwd /path/to/project
+<div class="language-text highlight"><pre><span></span><code><span id="__span-65-1"><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>rkd gui --cwd /path/to/project
 </span></code></pre></div>
 <blockquote>
 <p>The GUI is available at <code>http://localhost:8070</code> by default — <strong>on the tokenised URL it prints</strong>.

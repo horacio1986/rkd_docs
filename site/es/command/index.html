@@ -937,6 +937,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#importar-una-base-a-un-entorno" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Importar una base a un entorno
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#que-chequea-el-pre-flight-de-la-importacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qué chequea el pre-flight de la importación
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sembrar-e-importar-son-cosas-distintas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sembrar e importar son cosas distintas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#instalar-traefik-en-el-vps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1467,6 +1500,39 @@
     <span class="md-ellipsis">
       
         El pre-flight, y un dry run que no escribe nada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#importar-una-base-a-un-entorno" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Importar una base a un entorno
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#que-chequea-el-pre-flight-de-la-importacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qué chequea el pre-flight de la importación
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sembrar-e-importar-son-cosas-distintas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sembrar e importar son cosas distintas
       
     </span>
   </a>
@@ -2356,10 +2422,12 @@ cliente con un dump de desarrollo. Una base que el destino ya sirve y que Rocket
 pisa: el deploy se niega y lo dice.</p>
 <p>La neutralización difiere según el destino. Los dos regeneran el UUID de la base, desactivan el
 servidor de correo de Mailpit —que apunta a un host que en el VPS no existe, así que dejarlo haría
-fallar todo el correo saliente en silencio— y reapuntan <code>web.base.url</code> al dominio del entorno,
-borrando <code>web.base.url.freeze</code> para que el valor nuevo sea el que Odoo use. <strong>Sólo staging</strong> desactiva además las acciones programadas, los
-servidores de correo y los proveedores de pago; hacerle eso a producción apagaría los crons de la
-instancia que estás lanzando.</p>
+fallar todo el correo saliente en silencio—, borran <code>web.base.url.freeze</code> y, <strong>desde la 3.18, borran
+los assets web compilados</strong>, que Odoo regenera en el primer request. Cuando el entorno tiene un
+<code>domain</code> configurado, <code>web.base.url</code> se reapunta ahí; sin dominio, conserva lo que tenía el origen.</p>
+<p><strong>Sólo staging</strong> apaga además las acciones programadas, los servidores de correo, fetchmail y los
+proveedores de pago, y borra el código de suscripción de Enterprise — hacerle eso a producción
+apagaría los crons de la instancia que estás lanzando, y regalaría su suscripción.</p>
 <p>La contraseña del admin de una base sembrada no se reemplaza —sus usuarios conservan las suyas— y el
 panel final lo dice, en vez de prometer una contraseña nueva.</p>
 <h3 id="afinar-odoo-por-entorno">Afinar Odoo por entorno</h3>
@@ -2512,13 +2580,190 @@ entorno configurado para sembrarse pregunta otra vez — en <code>prod</code> ha
 <div class="language-text highlight"><pre><span></span><code><span id="__span-59-1"><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a>rkd instance status
 </span></code></pre></div>
 <p><img alt="rkd instance status" src="../../img/term-instance-status.svg" /></p>
+<h3 id="importar-una-base-a-un-entorno">Importar una base a un entorno</h3>
+<blockquote>
+<p><strong>Nuevo en la 3.18.</strong> <code>rkd instance import-db</code> reemplaza la base y el filestore de un entorno
+desplegado, con los de otro entorno del mismo servidor o con un archivo que tengas.</p>
+</blockquote>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-60-1"><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a>rkd instance import-db --env stage --from-env prod    # copiar prod sobre stage
+</span><span id="__span-60-2"><a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a>rkd instance import-db --env prod --file backup.zip   # restaurar un archivo sobre prod
+</span><span id="__span-60-3"><a id="__codelineno-60-3" name="__codelineno-60-3" href="#__codelineno-60-3"></a>rkd instance import-db --env stage --file dump.sql --dry-run
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-e, --env [stage\|prod]</code></td>
+<td><strong>Requerida.</strong> El entorno que <em>recibe</em> la base.</td>
+</tr>
+<tr>
+<td><code>--from-env [stage\|prod]</code></td>
+<td>Copiar desde otro entorno del mismo servidor.</td>
+</tr>
+<tr>
+<td><code>--file FILE</code></td>
+<td>Restaurar desde un zip de base de Odoo, un dump custom de <code>pg_dump</code> o un <code>.sql</code>.</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>Correr el pre-flight y describir qué pasaría, sin cambiar nada.</td>
+</tr>
+<tr>
+<td><code>-y, --yes</code></td>
+<td>Saltear la confirmación.</td>
+</tr>
+</tbody>
+</table>
+<p><code>--from-env</code> y <code>--file</code> son mutuamente excluyentes, y una de las dos es obligatoria. <code>--from-env</code>
+tiene que nombrar un entorno distinto de <code>--env</code>.</p>
+<p><strong>La fuente no se toca nunca.</strong> Lo único que cambia es el destino: su base y su filestore se
+reemplazan, y el Odoo de ahí se detiene para el restore y se vuelve a levantar después.</p>
+<blockquote>
+<p><strong>Los usuarios y las contraseñas pasan a ser los de la fuente.</strong> Importar prod sobre stage
+significa entrar a stage con las credenciales de prod — la base anterior no queda guardada en
+ningún lado.</p>
+<p><strong>La confirmación es proporcional a lo que vas a pisar.</strong> En <code>stage</code> la pregunta viene en no por
+defecto. En <code>prod</code> hay que escribir <code>prod</code> literal, bajo un aviso de que los datos de producción no
+se recuperan después.</p>
+</blockquote>
+<p>Un archivo se reconoce por su contenido y no por su extensión, y un archivo comprimido con un solo
+miembro inválido se rechaza entero en vez de desempaquetarse a medias.</p>
+<p>El destino se neutraliza exactamente como uno sembrado, y con la misma regla — ver
+<a href="#sembrar-un-entorno-con-una-base-local">la lista en la sección de siembra</a>. <strong>Sólo una importación a
+<code>stage</code></strong> apaga los crons, los servidores de correo, fetchmail y los proveedores de pago, y borra el
+código de suscripción de Enterprise; una importación a <code>prod</code> deja todo eso andando.</p>
+<blockquote>
+<p><strong>No hay backup ni rollback.</strong> La base del destino se dropea antes de restaurar la nueva, así que
+desaparece en el momento en que arranca la importación — nada guarda una copia. Si el restore falla
+a mitad, Rocketdoo dropea la base a medio restaurar y vuelve a levantar Odoo, lo que deja el entorno
+corriendo sin ninguna base hasta que importes algo que funcione.</p>
+<p><strong>Importá sólo archivos en los que confíes.</strong> Con <code>--file</code>, el SQL que viene adentro se restaura
+con privilegios altos — como superusuario de PostgreSQL en el camino Docker, como <code>postgres</code> en el
+nativo. Un <code>pg_dump</code> legítimo puede contener legítimamente <code>COPY … TO PROGRAM</code> o <code>CREATE
+EXTENSION</code>, así que filtrarlo rompería los backups buenos y Rocketdoo no lo filtra; es el mismo
+modelo de confianza con el que Odoo restaura su propio zip. Lo que <em>sí</em> se valida son las rutas de
+adentro del zip y el nombre del archivo. Entonces: un backup que bajaste de tu propio servidor, no
+uno que te mandó alguien. <code>--from-env</code> no tiene este riesgo, porque el origen es una base que ya
+corre en tu propio servidor.</p>
+</blockquote>
+<h3 id="que-chequea-el-pre-flight-de-la-importacion">Qué chequea el pre-flight de la importación</h3>
+<p>Igual que el deploy, la importación arranca por un pre-flight de sólo lectura — primero los chequeos
+locales y, sólo si pasan, una sesión SSH. Todos bloquean; no hay avisos. <strong>Cuatro corren sólo con
+<code>--from-env</code></strong>, que conviene saberlo porque significa que el camino <code>--file</code> se chequea menos:</p>
+<table>
+<thead>
+<tr>
+<th>Chequeo</th>
+<th>Qué rechaza</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>database identifiers</code></td>
+<td>Un <code>db_user</code> o <code>db_name</code> que PostgreSQL no aceptaría</td>
+</tr>
+<tr>
+<td><code>same host</code></td>
+<td><em>(<code>--from-env</code>)</em> Los dos entornos están en servidores distintos — bajá un dump y usá <code>--file</code>. Compara el host y el puerto tal como están escritos en <code>instance.yaml</code>, así que la misma máquina escrita una vez como IP y otra como nombre cuenta como dos</td>
+</tr>
+<tr>
+<td><code>native pair</code></td>
+<td><em>(<code>--from-env</code>)</em> Dos entornos <code>native</code> en un mismo host: comparten el servicio de Odoo, así que pararlo pararía los dos</td>
+</tr>
+<tr>
+<td><code>odoo version</code></td>
+<td>Una base de una serie de Odoo distinta de la que corre el destino. Con <code>--file</code> sólo puede saberlo si es un zip de Odoo, que trae un <code>manifest.json</code>: un <code>.sql</code> o un dump custom no dicen nada de su serie y el chequeo pasa sin comparar</td>
+</tr>
+<tr>
+<td><code>import file</code></td>
+<td>Un archivo que no es un zip de Odoo, un dump custom ni un <code>.sql</code></td>
+</tr>
+<tr>
+<td><code>vps connection</code></td>
+<td>Un servidor que no responde</td>
+</tr>
+<tr>
+<td><code>destination</code></td>
+<td>Un entorno que no está desplegado — <strong>este comando no levanta nada</strong></td>
+</tr>
+<tr>
+<td><code>source database</code></td>
+<td><em>(<code>--from-env</code>)</em> Una base que no está en ese servidor</td>
+</tr>
+<tr>
+<td><code>postgresql version</code></td>
+<td><em>(<code>--from-env</code>)</em> El entorno origen corre un PostgreSQL más nuevo que el del destino. Compara los dos servidores vivos, nunca el contenido de un dump</td>
+</tr>
+<tr>
+<td><code>disk space</code></td>
+<td>Menos de 5 GiB más el doble de lo que se va a importar</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Con <code>--file</code> no hay nada que chequee la versión de PostgreSQL.</strong> Esa comparación existe sólo
+entre dos entornos. Un dump tomado de un PostgreSQL más nuevo que el que corre el destino va a
+fallar durante el restore — y para entonces la base vieja ya no está.</p>
+</blockquote>
+<p>Hay dos cosas que se informan después sin bloquear: una importación que no trae filestore, que
+significa adjuntos faltantes, y un restore que ignoró algunos statements — normalmente roles y ACLs,
+pero conviene comparar contra el origen.</p>
+<blockquote>
+<p><strong>El archivo de secretos deja de describir al admin.</strong> Después de una importación,
+<code>.rkd/secrets/instance_&lt;env&gt;_db.env</code> ya no se corresponde con los usuarios de la base que ese
+entorno sirve ahora — esos vinieron con el origen.</p>
+<p><strong>La marca que deja cambia lo que hace un deploy posterior.</strong> Una importación escribe la misma
+marca <code>rkd.seeded_from</code> que escribe una siembra, así que un <code>rkd instance deploy</code> posterior de ese
+entorno ve la base como ya sembrada y la deja en paz. Importar protege lo que importaste de que un
+redeploy lo pise.</p>
+</blockquote>
+<h3 id="sembrar-e-importar-son-cosas-distintas">Sembrar e importar son cosas distintas</h3>
+<p>Las dos ponen una base existente en un servidor, así que conviene ser explícito sobre cuál querés:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><a href="#sembrar-un-entorno-con-una-base-local"><code>seed_database</code></a></th>
+<th><code>rkd instance import-db</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cuándo corre</td>
+<td>En <code>rkd instance deploy</code>, una vez por entorno</td>
+<td>Cuando quieras, las veces que quieras</td>
+</tr>
+<tr>
+<td>De dónde salen los datos</td>
+<td>Una base de <strong>tu máquina</strong></td>
+<td><strong>Otro entorno</strong> del mismo servidor, o un archivo</td>
+</tr>
+<tr>
+<td>Qué le hace a una base existente</td>
+<td>Se niega ante una que ya sirve un Odoo y no sembró ella</td>
+<td><strong>La reemplaza</strong> — ése es el punto</td>
+</tr>
+<tr>
+<td>Neutralización</td>
+<td>Sí, y difiere según el destino</td>
+<td>La misma, y también difiere según el destino</td>
+</tr>
+</tbody>
+</table>
+<p>En resumen: sembrar es cómo un entorno <em>nuevo</em> arranca con datos reales; importar es cómo un entorno
+que <em>ya existe</em> pasa a tener otros datos — refrescar staging desde producción es el caso típico.</p>
 <h3 id="instalar-traefik-en-el-vps">Instalar Traefik en el VPS</h3>
 <blockquote>
 <p><strong>Nuevo en la 3.12.</strong> El contenedor de Odoo sólo expone su puerto. Alguien tiene que contestar en el
 80 y el 443 y conseguir el certificado, y ese alguien es Traefik.</p>
 </blockquote>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-60-1"><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a>rkd instance traefik --env prod
-</span><span id="__span-60-2"><a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a>rkd instance traefik --env stage --traefik-dir /opt/traefik --email ops@example.com
+<div class="language-text highlight"><pre><span></span><code><span id="__span-61-1"><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a>rkd instance traefik --env prod
+</span><span id="__span-61-2"><a id="__codelineno-61-2" name="__codelineno-61-2" href="#__codelineno-61-2"></a>rkd instance traefik --env stage --traefik-dir /opt/traefik --email ops@example.com
 </span></code></pre></div>
 <p>Instala Traefik en el servidor de ese entorno —una vez por host— con la misma configuración que <code>rkd
 traefik</code> renderiza en local, leyendo <code>host</code>, <code>user</code> y la dirección de Let's Encrypt de
@@ -2542,7 +2787,7 @@ nada, nombra <code>rkd instance traefik --env &lt;env&gt;</code> como el arreglo
 <ul>
 <li>Iniciar la GUI en el puerto predeterminado (8070):</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-61-1"><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a>rkd gui
+<div class="language-text highlight"><pre><span></span><code><span id="__span-62-1"><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a>rkd gui
 </span></code></pre></div>
 <blockquote>
 <p><strong>Desde la 3.4, leé la URL que imprime.</strong> Cada ejecución genera un token de sesión y la GUI no
@@ -2560,17 +2805,17 @@ libre y sale con error.</p>
 <ul>
 <li>Iniciar la GUI en un puerto personalizado:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-62-1"><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a>rkd gui --port 9090
+<div class="language-text highlight"><pre><span></span><code><span id="__span-63-1"><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a>rkd gui --port 9090
 </span></code></pre></div>
 <ul>
 <li>Iniciar la GUI y abrir el navegador automáticamente:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-63-1"><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a>rkd gui --open
+<div class="language-text highlight"><pre><span></span><code><span id="__span-64-1"><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a>rkd gui --open
 </span></code></pre></div>
 <ul>
 <li>Iniciar la GUI para un proyecto en un directorio específico:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-64-1"><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a>rkd gui --cwd /ruta/al/proyecto
+<div class="language-text highlight"><pre><span></span><code><span id="__span-65-1"><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>rkd gui --cwd /ruta/al/proyecto
 </span></code></pre></div>
 <blockquote>
 <p>La GUI está disponible en <code>http://localhost:8070</code> por defecto — <strong>en la URL con el token que

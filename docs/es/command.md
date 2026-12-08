@@ -840,10 +840,13 @@ pisa: el deploy se niega y lo dice.
 
 La neutralización difiere según el destino. Los dos regeneran el UUID de la base, desactivan el
 servidor de correo de Mailpit —que apunta a un host que en el VPS no existe, así que dejarlo haría
-fallar todo el correo saliente en silencio— y reapuntan `web.base.url` al dominio del entorno,
-borrando `web.base.url.freeze` para que el valor nuevo sea el que Odoo use. **Sólo staging** desactiva además las acciones programadas, los
-servidores de correo y los proveedores de pago; hacerle eso a producción apagaría los crons de la
-instancia que estás lanzando.
+fallar todo el correo saliente en silencio—, borran `web.base.url.freeze` y, **desde la 3.18, borran
+los assets web compilados**, que Odoo regenera en el primer request. Cuando el entorno tiene un
+`domain` configurado, `web.base.url` se reapunta ahí; sin dominio, conserva lo que tenía el origen.
+
+**Sólo staging** apaga además las acciones programadas, los servidores de correo, fetchmail y los
+proveedores de pago, y borra el código de suscripción de Enterprise — hacerle eso a producción
+apagaría los crons de la instancia que estás lanzando, y regalaría su suscripción.
 
 La contraseña del admin de una base sembrada no se reemplaza —sus usuarios conservan las suyas— y el
 panel final lo dice, en vez de prometer una contraseña nueva.
@@ -982,6 +985,111 @@ rkd instance status
 ~~~
 
 ![rkd instance status](../img/term-instance-status.svg)
+
+### Importar una base a un entorno
+
+> **Nuevo en la 3.18.** `rkd instance import-db` reemplaza la base y el filestore de un entorno
+> desplegado, con los de otro entorno del mismo servidor o con un archivo que tengas.
+
+~~~
+rkd instance import-db --env stage --from-env prod    # copiar prod sobre stage
+rkd instance import-db --env prod --file backup.zip   # restaurar un archivo sobre prod
+rkd instance import-db --env stage --file dump.sql --dry-run
+~~~
+
+| Opción | Qué hace |
+|---|---|
+| `-e, --env [stage\|prod]` | **Requerida.** El entorno que *recibe* la base. |
+| `--from-env [stage\|prod]` | Copiar desde otro entorno del mismo servidor. |
+| `--file FILE` | Restaurar desde un zip de base de Odoo, un dump custom de `pg_dump` o un `.sql`. |
+| `--dry-run` | Correr el pre-flight y describir qué pasaría, sin cambiar nada. |
+| `-y, --yes` | Saltear la confirmación. |
+
+`--from-env` y `--file` son mutuamente excluyentes, y una de las dos es obligatoria. `--from-env`
+tiene que nombrar un entorno distinto de `--env`.
+
+**La fuente no se toca nunca.** Lo único que cambia es el destino: su base y su filestore se
+reemplazan, y el Odoo de ahí se detiene para el restore y se vuelve a levantar después.
+
+> **Los usuarios y las contraseñas pasan a ser los de la fuente.** Importar prod sobre stage
+> significa entrar a stage con las credenciales de prod — la base anterior no queda guardada en
+> ningún lado.
+
+> **La confirmación es proporcional a lo que vas a pisar.** En `stage` la pregunta viene en no por
+> defecto. En `prod` hay que escribir `prod` literal, bajo un aviso de que los datos de producción no
+> se recuperan después.
+
+Un archivo se reconoce por su contenido y no por su extensión, y un archivo comprimido con un solo
+miembro inválido se rechaza entero en vez de desempaquetarse a medias.
+
+El destino se neutraliza exactamente como uno sembrado, y con la misma regla — ver
+[la lista en la sección de siembra](#sembrar-un-entorno-con-una-base-local). **Sólo una importación a
+`stage`** apaga los crons, los servidores de correo, fetchmail y los proveedores de pago, y borra el
+código de suscripción de Enterprise; una importación a `prod` deja todo eso andando.
+
+> **No hay backup ni rollback.** La base del destino se dropea antes de restaurar la nueva, así que
+> desaparece en el momento en que arranca la importación — nada guarda una copia. Si el restore falla
+> a mitad, Rocketdoo dropea la base a medio restaurar y vuelve a levantar Odoo, lo que deja el entorno
+> corriendo sin ninguna base hasta que importes algo que funcione.
+
+> **Importá sólo archivos en los que confíes.** Con `--file`, el SQL que viene adentro se restaura
+> con privilegios altos — como superusuario de PostgreSQL en el camino Docker, como `postgres` en el
+> nativo. Un `pg_dump` legítimo puede contener legítimamente `COPY … TO PROGRAM` o `CREATE
+> EXTENSION`, así que filtrarlo rompería los backups buenos y Rocketdoo no lo filtra; es el mismo
+> modelo de confianza con el que Odoo restaura su propio zip. Lo que *sí* se valida son las rutas de
+> adentro del zip y el nombre del archivo. Entonces: un backup que bajaste de tu propio servidor, no
+> uno que te mandó alguien. `--from-env` no tiene este riesgo, porque el origen es una base que ya
+> corre en tu propio servidor.
+
+### Qué chequea el pre-flight de la importación
+
+Igual que el deploy, la importación arranca por un pre-flight de sólo lectura — primero los chequeos
+locales y, sólo si pasan, una sesión SSH. Todos bloquean; no hay avisos. **Cuatro corren sólo con
+`--from-env`**, que conviene saberlo porque significa que el camino `--file` se chequea menos:
+
+| Chequeo | Qué rechaza |
+|---|---|
+| `database identifiers` | Un `db_user` o `db_name` que PostgreSQL no aceptaría |
+| `same host` | *(`--from-env`)* Los dos entornos están en servidores distintos — bajá un dump y usá `--file`. Compara el host y el puerto tal como están escritos en `instance.yaml`, así que la misma máquina escrita una vez como IP y otra como nombre cuenta como dos |
+| `native pair` | *(`--from-env`)* Dos entornos `native` en un mismo host: comparten el servicio de Odoo, así que pararlo pararía los dos |
+| `odoo version` | Una base de una serie de Odoo distinta de la que corre el destino. Con `--file` sólo puede saberlo si es un zip de Odoo, que trae un `manifest.json`: un `.sql` o un dump custom no dicen nada de su serie y el chequeo pasa sin comparar |
+| `import file` | Un archivo que no es un zip de Odoo, un dump custom ni un `.sql` |
+| `vps connection` | Un servidor que no responde |
+| `destination` | Un entorno que no está desplegado — **este comando no levanta nada** |
+| `source database` | *(`--from-env`)* Una base que no está en ese servidor |
+| `postgresql version` | *(`--from-env`)* El entorno origen corre un PostgreSQL más nuevo que el del destino. Compara los dos servidores vivos, nunca el contenido de un dump |
+| `disk space` | Menos de 5 GiB más el doble de lo que se va a importar |
+
+> **Con `--file` no hay nada que chequee la versión de PostgreSQL.** Esa comparación existe sólo
+> entre dos entornos. Un dump tomado de un PostgreSQL más nuevo que el que corre el destino va a
+> fallar durante el restore — y para entonces la base vieja ya no está.
+
+Hay dos cosas que se informan después sin bloquear: una importación que no trae filestore, que
+significa adjuntos faltantes, y un restore que ignoró algunos statements — normalmente roles y ACLs,
+pero conviene comparar contra el origen.
+
+> **El archivo de secretos deja de describir al admin.** Después de una importación,
+> `.rkd/secrets/instance_<env>_db.env` ya no se corresponde con los usuarios de la base que ese
+> entorno sirve ahora — esos vinieron con el origen.
+
+> **La marca que deja cambia lo que hace un deploy posterior.** Una importación escribe la misma
+> marca `rkd.seeded_from` que escribe una siembra, así que un `rkd instance deploy` posterior de ese
+> entorno ve la base como ya sembrada y la deja en paz. Importar protege lo que importaste de que un
+> redeploy lo pise.
+
+### Sembrar e importar son cosas distintas
+
+Las dos ponen una base existente en un servidor, así que conviene ser explícito sobre cuál querés:
+
+| | [`seed_database`](#sembrar-un-entorno-con-una-base-local) | `rkd instance import-db` |
+|---|---|---|
+| Cuándo corre | En `rkd instance deploy`, una vez por entorno | Cuando quieras, las veces que quieras |
+| De dónde salen los datos | Una base de **tu máquina** | **Otro entorno** del mismo servidor, o un archivo |
+| Qué le hace a una base existente | Se niega ante una que ya sirve un Odoo y no sembró ella | **La reemplaza** — ése es el punto |
+| Neutralización | Sí, y difiere según el destino | La misma, y también difiere según el destino |
+
+En resumen: sembrar es cómo un entorno *nuevo* arranca con datos reales; importar es cómo un entorno
+que *ya existe* pasa a tener otros datos — refrescar staging desde producción es el caso típico.
 
 ### Instalar Traefik en el VPS
 
