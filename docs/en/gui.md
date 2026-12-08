@@ -194,15 +194,20 @@ version, deployment type and remote path, plus **Deploy** and a **Dry run** chec
 > name, and **the card's existing Dry run checkbox governs the import too** — ticked, it runs the
 > pre-flight, changes nothing and asks nothing.
 >
-> **Since 3.18.1** the page asks before you navigate away while an import is running (the browser's
-> own dialog, not one of Rocketdoo's), and the file field accepts a Windows path pasted from
-> Explorer — `C:\Users\me\db.zip`, quotes included — translating it to its WSL equivalent. That
-> translation is the GUI's, and only makes sense under WSL: `rkd instance import-db --file` on the
-> command line wants a path its own shell understands.
+> **Since 3.18.1** the terminal sits below the cards rather than inside one, the page asks before you
+> leave or reload it while an import runs — the browser's own dialog, not one of Rocketdoo's, and not
+> on a dry run or when you merely switch screens inside the GUI — and the file field accepts a Windows
+> path pasted from Explorer, `C:\Users\me\db.zip`, quotes included, translating it to its WSL
+> equivalent. That translation is the GUI's, and only makes sense under WSL:
+> `rkd instance import-db --file` on the command line wants a path its own shell understands.
 >
-> **On 3.18.0, upgrade before using this.** Refreshing the page or switching project during an
-> import remounted the terminal, which reopened the socket — and because the GUI calls the CLI with
-> `--yes`, that started a second import without asking anything.
+> **On 3.18.0, upgrade before using this.** The terminal lived inside the environment card, and
+> finishing an import reloaded the card list — which remounted the terminal, reopened its socket and,
+> because the GUI calls the CLI with `--yes`, started the import again. It did not need you to touch
+> anything: **every import that finished relaunched itself**, over and over, each run replacing the
+> destination database again. A second import *while* one was running was already refused by the
+> server; the loop was what happened after each one ended. Moving the terminal out of the card, below
+> the grid, is what fixed it.
 
 > **An environment whose password lives in an environment variable needs it exported before you
 > start `rkd gui`.** The import is refused before anything runs otherwise.

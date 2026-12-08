@@ -835,10 +835,13 @@ is never overwritten: the deploy refuses and says so.
 
 Neutralization differs by target. Both regenerate the database UUID, disable the Mailpit mail
 server — which points at a host that does not exist on the VPS, so leaving it would make every
-outgoing mail fail silently — repoint `web.base.url` at the environment's domain, dropping
-`web.base.url.freeze` so the new value is the one Odoo uses, and **since 3.18 clear the compiled web
-assets**, which Odoo rebuilds on the first request. **Staging only** also disables scheduled actions, mail servers and payment
-providers; doing that to production would stop the crons of the instance you are launching.
+outgoing mail fail silently — drop `web.base.url.freeze`, and **since 3.18 clear the compiled web
+assets**, which Odoo rebuilds on the first request. When the environment has a `domain` configured,
+`web.base.url` is repointed at it; without one it keeps whatever the source had.
+
+**Staging only** also switches off scheduled actions, mail servers, fetchmail and payment providers,
+and clears the Enterprise subscription code — doing that to production would stop the crons of the
+instance you are launching, and give away its subscription.
 
 The admin password of a seeded database is not replaced — its users keep theirs — and the closing
 panel says so instead of promising a new one.
@@ -1009,10 +1012,10 @@ replaced, and Odoo there is stopped for the restore and started again afterwards
 A file is recognised by its content, not by its extension, and an archive with a single bad member
 is rejected whole rather than partly unpacked.
 
-The destination is neutralized exactly as a seeded one is, and by the same rule: both regenerate the
-database UUID, archive the Mailpit mail server, clear the compiled web assets and repoint
-`web.base.url`; **only an import into `stage`** also switches off crons, mail servers, fetchmail and
-payment providers.
+The destination is neutralized exactly as a seeded one is, and by the same rule — see
+[the list under seeding](#seeding-an-environment-with-a-local-database). **Only an import into
+`stage`** switches off crons, mail servers, fetchmail and payment providers and clears the Enterprise
+subscription code; an import into `prod` leaves all of that running.
 
 > **There is no backup and no rollback.** The destination database is dropped before the new one is
 > restored, so it is gone the moment the import starts — nothing keeps a copy. If the restore fails
@@ -1030,24 +1033,33 @@ payment providers.
 ### What the import pre-flight checks
 
 Like the deploy, the import opens with a read-only pre-flight — local checks first, and only if they
-pass, one SSH session. Every one of them blocks; there are no warnings:
+pass, one SSH session. Every one of them blocks; there are no warnings. **Four of them only run with
+`--from-env`**, which is worth knowing because it means the `--file` path is checked less:
 
 | Check | What it refuses |
 |---|---|
 | `database identifiers` | A `db_user` or `db_name` PostgreSQL would not accept |
-| `same host` | `--from-env` when the two environments are on different servers — download a dump and use `--file` |
-| `native pair` | Two `native` environments on one host: they share the Odoo service, so stopping it would stop both |
-| `odoo version` | A database from a different Odoo series than the destination runs |
+| `same host` | *(`--from-env`)* The two environments are on different servers — download a dump and use `--file`. It compares the host and port as written in `instance.yaml`, so the same machine spelled once as an IP and once as a name counts as two |
+| `native pair` | *(`--from-env`)* Two `native` environments on one host: they share the Odoo service, so stopping it would stop both |
+| `odoo version` | A database from a different Odoo series than the destination runs. With `--file` it can only tell for an Odoo zip, which carries a `manifest.json`: a `.sql` or a custom dump says nothing about its series and the check passes without comparing |
 | `import file` | A file that is not an Odoo zip, a custom dump or a `.sql` |
 | `vps connection` | A server that does not answer |
 | `destination` | An environment that is not deployed — **this command starts nothing** |
-| `source database` | A `--from-env` database that is not on that server |
-| `postgresql version` | A dump from a PostgreSQL newer than the destination's |
+| `source database` | *(`--from-env`)* A database that is not on that server |
+| `postgresql version` | *(`--from-env`)* The source environment runs a PostgreSQL newer than the destination's. It compares the two live servers, never the contents of a dump |
 | `disk space` | Less than 5 GiB plus twice the size being imported |
+
+> **With `--file`, nothing checks the PostgreSQL version.** That comparison exists only between two
+> environments. A dump taken from a newer PostgreSQL than the destination runs will fail during the
+> restore — and by then the old database is already gone.
 
 Two things are reported afterwards without blocking: an import that carries no filestore, which
 means missing attachments, and a restore that ignored some statements — usually roles and ACLs, but
 worth comparing against the source.
+
+> **The secrets file stops describing the admin.** After an import, `.rkd/secrets/instance_<env>_db.env`
+> no longer matches the users of the database that environment now serves — those came with the
+> source.
 
 > **The mark it leaves changes what a later deploy does.** An import writes the same
 > `rkd.seeded_from` mark a seed does, so a later `rkd instance deploy` of that environment sees the
@@ -1063,7 +1075,7 @@ want:
 |---|---|---|
 | When it runs | On `rkd instance deploy`, once per environment | Any time, as often as you like |
 | Where the data comes from | A database on **your machine** | **Another environment** on the same server, or a file |
-| What it does to an existing database | Never overwrites one | **Replaces it** — that is the point |
+| What it does to an existing database | Refuses one that already serves an Odoo it did not seed | **Replaces it** — that is the point |
 | Neutralization | Yes, and it differs by target | The same, and it also differs by target |
 
 In short: seeding is how a *new* environment starts with real data; importing is how an environment

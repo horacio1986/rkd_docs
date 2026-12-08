@@ -6,7 +6,8 @@ pedido desde ahí — sin usuario de portal y sin formulario de ticket.
 
 > **El portal de autogestión ya no está.** Versiones anteriores de esta página apuntaban a una mesa
 > de ayuda en `odoo.hdmsoft.com.ar`, junto con la tienda que vivía al lado. Esa dirección ya no sirve
-> nada; el canal es la casilla de arriba.
+> nada; el canal es la casilla de arriba. `rkd info` todavía imprime una dirección anterior en su pie
+> — usá la de acá.
 
 ## Qué conviene poner en el mensaje
 

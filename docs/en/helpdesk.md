@@ -6,7 +6,8 @@ your request up from there — no portal account, no ticket form.
 
 > **The old self-service portal is gone.** Earlier versions of this page pointed at a help desk on
 > `odoo.hdmsoft.com.ar`, together with the store that lived beside it. That address no longer serves
-> anything; the mailbox above is the channel.
+> anything; the mailbox above is the channel. `rkd info` still prints an older address in its footer
+> — use the one above.
 
 ## What to put in the message
 

@@ -200,15 +200,21 @@ de Odoo, tipo de despliegue y ruta remota, más **Desplegar** y la casilla **Sim
 > nombre del entorno, y **la casilla Simulación (dry run) que ya tenía la tarjeta gobierna también la
 > importación**: tildada, corre el pre-flight, no cambia nada y no pregunta nada.
 >
-> **Desde la 3.18.1** la página pregunta antes de que te vayas con una importación en curso (el
-> cartel es del navegador, no de Rocketdoo), y el campo del archivo acepta una ruta de Windows pegada
-> del Explorador —`C:\Users\yo\db.zip`, comillas incluidas—, traduciéndola a su equivalente en WSL.
-> Esa traducción es de la GUI y sólo tiene sentido bajo WSL: `rkd instance import-db --file` en la
-> línea de comandos quiere una ruta que entienda su propia shell.
+> **Desde la 3.18.1** la terminal va debajo de las tarjetas en vez de adentro de una, la página
+> pregunta antes de que salgas o recargues con una importación en curso —el cartel es del navegador,
+> no de Rocketdoo, y no aparece en una simulación ni cuando simplemente cambiás de pantalla dentro de
+> la GUI— y el campo del archivo acepta una ruta de Windows pegada del Explorador,
+> `C:\Users\yo\db.zip`, comillas incluidas, traduciéndola a su equivalente en WSL. Esa traducción
+> es de la GUI y sólo tiene sentido bajo WSL: `rkd instance import-db --file` en la línea de comandos
+> quiere una ruta que entienda su propia shell.
 >
-> **En la 3.18.0, actualizá antes de usar esto.** Refrescar la página o cambiar de proyecto durante
-> una importación remontaba la terminal, lo que reabría el socket — y como la GUI llama a la CLI con
-> `--yes`, eso lanzaba una segunda importación sin preguntar nada.
+> **En la 3.18.0, actualizá antes de usar esto.** La terminal vivía adentro de la tarjeta del
+> entorno, y terminar una importación recargaba la lista de tarjetas — lo que remontaba la terminal,
+> reabría su socket y, como la GUI llama a la CLI con `--yes`, lanzaba la importación de nuevo. No
+> hacía falta que tocaras nada: **cada importación que terminaba se relanzaba sola**, una y otra vez,
+> y cada corrida volvía a reemplazar la base del destino. Una segunda importación *mientras* había
+> una en curso ya la rechazaba el servidor; el bucle era lo que pasaba después de cada una. Sacar la
+> terminal de la tarjeta, abajo de la grilla, es lo que lo arregló.
 
 > **Un entorno cuya contraseña vive en una variable de entorno necesita que la exportes antes de
 > arrancar `rkd gui`.** Si no, la importación se rechaza antes de lanzar nada.
