@@ -1321,6 +1321,23 @@ de Odoo, tipo de despliegue y ruta remota, más <strong>Desplegar</strong> y la 
 y de tiempo viven bajo <code>resources</code> en <code>.rkd/instance.yaml</code>; se configuran con <code>rkd instance init</code> o
 editando el archivo. Desde la 3.15, guardar un entorno acá conserva el bloque <code>resources</code> existente
 en vez de borrarlo. Ver <a href="../command/#afinar-odoo-por-entorno">Afinar Odoo por entorno</a>.</p>
+<p><strong>Nuevo en la 3.18.</strong> Cada tarjeta lleva además una fila de importación: un selector que ofrece
+<strong>Desde &lt;entorno&gt;</strong> —el otro entorno del mismo servidor— o <strong>Un archivo</strong>, que descubre un
+campo para la ruta absoluta de un zip de Odoo, un <code>.dump</code> o un <code>.sql</code>, y al lado un botón
+<strong>Importar base</strong>. Es <a href="../command/#importar-una-base-a-un-entorno"><code>rkd instance import-db</code></a> desde el
+navegador, con la salida en vivo en una terminal debajo de las tarjetas. Confirmar es escribir el
+nombre del entorno, y <strong>la casilla Simulación (dry run) que ya tenía la tarjeta gobierna también la
+importación</strong>: tildada, corre el pre-flight, no cambia nada y no pregunta nada.</p>
+<p><strong>Desde la 3.18.1</strong> la página pregunta antes de que te vayas con una importación en curso (el
+cartel es del navegador, no de Rocketdoo), y el campo del archivo acepta una ruta de Windows pegada
+del Explorador —<code>C:\Users\yo\db.zip</code>, comillas incluidas—, traduciéndola a su equivalente en WSL.
+Esa traducción es de la GUI y sólo tiene sentido bajo WSL: <code>rkd instance import-db --file</code> en la
+línea de comandos quiere una ruta que entienda su propia shell.</p>
+<p><strong>En la 3.18.0, actualizá antes de usar esto.</strong> Refrescar la página o cambiar de proyecto durante
+una importación remontaba la terminal, lo que reabría el socket — y como la GUI llama a la CLI con
+<code>--yes</code>, eso lanzaba una segunda importación sin preguntar nada.</p>
+<p><strong>Un entorno cuya contraseña vive en una variable de entorno necesita que la exportes antes de
+arrancar <code>rkd gui</code>.</strong> Si no, la importación se rechaza antes de lanzar nada.</p>
 <p><strong>Nuevo en la 3.14.</strong> Cada tarjeta lleva además un selector <strong>Base de datos de origen</strong>: <code>Ninguna —
 base nueva de cero (recomendado)</code>, o alguna de tus bases locales para restaurar en ese entorno.
 Elegir una la guarda en el acto; la confirmación llega después, al apretar <strong>Desplegar</strong>, como un

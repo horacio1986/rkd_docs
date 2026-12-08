@@ -1315,6 +1315,23 @@ version, deployment type and remote path, plus <strong>Deploy</strong> and a <st
 under <code>resources</code> in <code>.rkd/instance.yaml</code>; set them with <code>rkd instance init</code> or by editing the
 file. Since 3.15, saving an environment here carries an existing <code>resources</code> block over instead of
 wiping it. See <a href="../command/#tuning-odoo-per-environment">Tuning Odoo per environment</a>.</p>
+<p><strong>New in 3.18.</strong> Each card also carries an import row: a selector offering <strong>From &lt;env&gt;</strong> —
+the other environment on the same server — or <strong>A file</strong>, which reveals a field for the absolute
+path of an Odoo zip, a <code>.dump</code> or a <code>.sql</code>, and an <strong>Import database</strong> button beside it. It is
+<a href="../command/#importing-a-database-into-an-environment"><code>rkd instance import-db</code></a> from the browser,
+with the output streamed into a terminal below the cards. Confirming means typing the environment
+name, and <strong>the card's existing Dry run checkbox governs the import too</strong> — ticked, it runs the
+pre-flight, changes nothing and asks nothing.</p>
+<p><strong>Since 3.18.1</strong> the page asks before you navigate away while an import is running (the browser's
+own dialog, not one of Rocketdoo's), and the file field accepts a Windows path pasted from
+Explorer — <code>C:\Users\me\db.zip</code>, quotes included — translating it to its WSL equivalent. That
+translation is the GUI's, and only makes sense under WSL: <code>rkd instance import-db --file</code> on the
+command line wants a path its own shell understands.</p>
+<p><strong>On 3.18.0, upgrade before using this.</strong> Refreshing the page or switching project during an
+import remounted the terminal, which reopened the socket — and because the GUI calls the CLI with
+<code>--yes</code>, that started a second import without asking anything.</p>
+<p><strong>An environment whose password lives in an environment variable needs it exported before you
+start <code>rkd gui</code>.</strong> The import is refused before anything runs otherwise.</p>
 <p><strong>New in 3.14.</strong> Each card also carries a <strong>Seed database</strong> selector: <code>None — fresh database from
 scratch (recommended)</code>, or one of your local databases to restore into that environment. Picking
 one saves it straight away; the confirmation comes later, when you press <strong>Deploy</strong>, as a prompt
