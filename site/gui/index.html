@@ -1322,14 +1322,19 @@ path of an Odoo zip, a <code>.dump</code> or a <code>.sql</code>, and an <strong
 with the output streamed into a terminal below the cards. Confirming means typing the environment
 name, and <strong>the card's existing Dry run checkbox governs the import too</strong> — ticked, it runs the
 pre-flight, changes nothing and asks nothing.</p>
-<p><strong>Since 3.18.1</strong> the page asks before you navigate away while an import is running (the browser's
-own dialog, not one of Rocketdoo's), and the file field accepts a Windows path pasted from
-Explorer — <code>C:\Users\me\db.zip</code>, quotes included — translating it to its WSL equivalent. That
-translation is the GUI's, and only makes sense under WSL: <code>rkd instance import-db --file</code> on the
-command line wants a path its own shell understands.</p>
-<p><strong>On 3.18.0, upgrade before using this.</strong> Refreshing the page or switching project during an
-import remounted the terminal, which reopened the socket — and because the GUI calls the CLI with
-<code>--yes</code>, that started a second import without asking anything.</p>
+<p><strong>Since 3.18.1</strong> the terminal sits below the cards rather than inside one, the page asks before you
+leave or reload it while an import runs — the browser's own dialog, not one of Rocketdoo's, and not
+on a dry run or when you merely switch screens inside the GUI — and the file field accepts a Windows
+path pasted from Explorer, <code>C:\Users\me\db.zip</code>, quotes included, translating it to its WSL
+equivalent. That translation is the GUI's, and only makes sense under WSL:
+<code>rkd instance import-db --file</code> on the command line wants a path its own shell understands.</p>
+<p><strong>On 3.18.0, upgrade before using this.</strong> The terminal lived inside the environment card, and
+finishing an import reloaded the card list — which remounted the terminal, reopened its socket and,
+because the GUI calls the CLI with <code>--yes</code>, started the import again. It did not need you to touch
+anything: <strong>every import that finished relaunched itself</strong>, over and over, each run replacing the
+destination database again. A second import <em>while</em> one was running was already refused by the
+server; the loop was what happened after each one ended. Moving the terminal out of the card, below
+the grid, is what fixed it.</p>
 <p><strong>An environment whose password lives in an environment variable needs it exported before you
 start <code>rkd gui</code>.</strong> The import is refused before anything runs otherwise.</p>
 <p><strong>New in 3.14.</strong> Each card also carries a <strong>Seed database</strong> selector: <code>None — fresh database from

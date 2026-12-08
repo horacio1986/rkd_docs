@@ -2422,11 +2422,12 @@ cliente con un dump de desarrollo. Una base que el destino ya sirve y que Rocket
 pisa: el deploy se niega y lo dice.</p>
 <p>La neutralización difiere según el destino. Los dos regeneran el UUID de la base, desactivan el
 servidor de correo de Mailpit —que apunta a un host que en el VPS no existe, así que dejarlo haría
-fallar todo el correo saliente en silencio—, reapuntan <code>web.base.url</code> al dominio del entorno,
-borrando <code>web.base.url.freeze</code> para que el valor nuevo sea el que Odoo use, y <strong>desde la 3.18 borran
-los assets web compilados</strong>, que Odoo regenera en el primer request. <strong>Sólo staging</strong> desactiva además las acciones programadas, los
-servidores de correo y los proveedores de pago; hacerle eso a producción apagaría los crons de la
-instancia que estás lanzando.</p>
+fallar todo el correo saliente en silencio—, borran <code>web.base.url.freeze</code> y, <strong>desde la 3.18, borran
+los assets web compilados</strong>, que Odoo regenera en el primer request. Cuando el entorno tiene un
+<code>domain</code> configurado, <code>web.base.url</code> se reapunta ahí; sin dominio, conserva lo que tenía el origen.</p>
+<p><strong>Sólo staging</strong> apaga además las acciones programadas, los servidores de correo, fetchmail y los
+proveedores de pago, y borra el código de suscripción de Enterprise — hacerle eso a producción
+apagaría los crons de la instancia que estás lanzando, y regalaría su suscripción.</p>
 <p>La contraseña del admin de una base sembrada no se reemplaza —sus usuarios conservan las suyas— y el
 panel final lo dice, en vez de prometer una contraseña nueva.</p>
 <h3 id="afinar-odoo-por-entorno">Afinar Odoo por entorno</h3>
@@ -2605,7 +2606,7 @@ desplegado, con los de otro entorno del mismo servidor o con un archivo que teng
 <td>Copiar desde otro entorno del mismo servidor.</td>
 </tr>
 <tr>
-<td><code>--file ARCHIVO</code></td>
+<td><code>--file FILE</code></td>
 <td>Restaurar desde un zip de base de Odoo, un dump custom de <code>pg_dump</code> o un <code>.sql</code>.</td>
 </tr>
 <tr>
@@ -2632,10 +2633,10 @@ se recuperan después.</p>
 </blockquote>
 <p>Un archivo se reconoce por su contenido y no por su extensión, y un archivo comprimido con un solo
 miembro inválido se rechaza entero en vez de desempaquetarse a medias.</p>
-<p>El destino se neutraliza exactamente como uno sembrado, y con la misma regla: los dos regeneran el
-UUID de la base, archivan el servidor de correo de Mailpit, borran los assets web compilados y
-reapuntan <code>web.base.url</code>; <strong>sólo una importación a <code>stage</code></strong> desactiva además los crons, los
-servidores de correo, fetchmail y los proveedores de pago.</p>
+<p>El destino se neutraliza exactamente como uno sembrado, y con la misma regla — ver
+<a href="#sembrar-un-entorno-con-una-base-local">la lista en la sección de siembra</a>. <strong>Sólo una importación a
+<code>stage</code></strong> apaga los crons, los servidores de correo, fetchmail y los proveedores de pago, y borra el
+código de suscripción de Enterprise; una importación a <code>prod</code> deja todo eso andando.</p>
 <blockquote>
 <p><strong>No hay backup ni rollback.</strong> La base del destino se dropea antes de restaurar la nueva, así que
 desaparece en el momento en que arranca la importación — nada guarda una copia. Si el restore falla
@@ -2652,7 +2653,8 @@ corre en tu propio servidor.</p>
 </blockquote>
 <h3 id="que-chequea-el-pre-flight-de-la-importacion">Qué chequea el pre-flight de la importación</h3>
 <p>Igual que el deploy, la importación arranca por un pre-flight de sólo lectura — primero los chequeos
-locales y, sólo si pasan, una sesión SSH. Todos bloquean; no hay avisos:</p>
+locales y, sólo si pasan, una sesión SSH. Todos bloquean; no hay avisos. <strong>Cuatro corren sólo con
+<code>--from-env</code></strong>, que conviene saberlo porque significa que el camino <code>--file</code> se chequea menos:</p>
 <table>
 <thead>
 <tr>
@@ -2667,15 +2669,15 @@ locales y, sólo si pasan, una sesión SSH. Todos bloquean; no hay avisos:</p>
 </tr>
 <tr>
 <td><code>same host</code></td>
-<td>Un <code>--from-env</code> cuando los dos entornos están en servidores distintos — bajá un dump y usá <code>--file</code></td>
+<td><em>(<code>--from-env</code>)</em> Los dos entornos están en servidores distintos — bajá un dump y usá <code>--file</code>. Compara el host y el puerto tal como están escritos en <code>instance.yaml</code>, así que la misma máquina escrita una vez como IP y otra como nombre cuenta como dos</td>
 </tr>
 <tr>
 <td><code>native pair</code></td>
-<td>Dos entornos <code>native</code> en un mismo host: comparten el servicio de Odoo, así que pararlo pararía los dos</td>
+<td><em>(<code>--from-env</code>)</em> Dos entornos <code>native</code> en un mismo host: comparten el servicio de Odoo, así que pararlo pararía los dos</td>
 </tr>
 <tr>
 <td><code>odoo version</code></td>
-<td>Una base de una serie de Odoo distinta de la que corre el destino</td>
+<td>Una base de una serie de Odoo distinta de la que corre el destino. Con <code>--file</code> sólo puede saberlo si es un zip de Odoo, que trae un <code>manifest.json</code>: un <code>.sql</code> o un dump custom no dicen nada de su serie y el chequeo pasa sin comparar</td>
 </tr>
 <tr>
 <td><code>import file</code></td>
@@ -2691,11 +2693,11 @@ locales y, sólo si pasan, una sesión SSH. Todos bloquean; no hay avisos:</p>
 </tr>
 <tr>
 <td><code>source database</code></td>
-<td>Una base de <code>--from-env</code> que no está en ese servidor</td>
+<td><em>(<code>--from-env</code>)</em> Una base que no está en ese servidor</td>
 </tr>
 <tr>
 <td><code>postgresql version</code></td>
-<td>Un dump de un PostgreSQL más nuevo que el del destino</td>
+<td><em>(<code>--from-env</code>)</em> El entorno origen corre un PostgreSQL más nuevo que el del destino. Compara los dos servidores vivos, nunca el contenido de un dump</td>
 </tr>
 <tr>
 <td><code>disk space</code></td>
@@ -2703,10 +2705,18 @@ locales y, sólo si pasan, una sesión SSH. Todos bloquean; no hay avisos:</p>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Con <code>--file</code> no hay nada que chequee la versión de PostgreSQL.</strong> Esa comparación existe sólo
+entre dos entornos. Un dump tomado de un PostgreSQL más nuevo que el que corre el destino va a
+fallar durante el restore — y para entonces la base vieja ya no está.</p>
+</blockquote>
 <p>Hay dos cosas que se informan después sin bloquear: una importación que no trae filestore, que
 significa adjuntos faltantes, y un restore que ignoró algunos statements — normalmente roles y ACLs,
 pero conviene comparar contra el origen.</p>
 <blockquote>
+<p><strong>El archivo de secretos deja de describir al admin.</strong> Después de una importación,
+<code>.rkd/secrets/instance_&lt;env&gt;_db.env</code> ya no se corresponde con los usuarios de la base que ese
+entorno sirve ahora — esos vinieron con el origen.</p>
 <p><strong>La marca que deja cambia lo que hace un deploy posterior.</strong> Una importación escribe la misma
 marca <code>rkd.seeded_from</code> que escribe una siembra, así que un <code>rkd instance deploy</code> posterior de ese
 entorno ve la base como ya sembrada y la deja en paz. Importar protege lo que importaste de que un
@@ -2735,7 +2745,7 @@ redeploy lo pise.</p>
 </tr>
 <tr>
 <td>Qué le hace a una base existente</td>
-<td>Nunca la pisa</td>
+<td>Se niega ante una que ya sirve un Odoo y no sembró ella</td>
 <td><strong>La reemplaza</strong> — ése es el punto</td>
 </tr>
 <tr>
@@ -2745,7 +2755,7 @@ redeploy lo pise.</p>
 </tr>
 </tbody>
 </table>
-<p>En criollo: sembrar es cómo un entorno <em>nuevo</em> arranca con datos reales; importar es cómo un entorno
+<p>En resumen: sembrar es cómo un entorno <em>nuevo</em> arranca con datos reales; importar es cómo un entorno
 que <em>ya existe</em> pasa a tener otros datos — refrescar staging desde producción es el caso típico.</p>
 <h3 id="instalar-traefik-en-el-vps">Instalar Traefik en el VPS</h3>
 <blockquote>

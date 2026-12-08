@@ -2417,10 +2417,12 @@ production with a development dump. A database the target already serves and Roc
 is never overwritten: the deploy refuses and says so.</p>
 <p>Neutralization differs by target. Both regenerate the database UUID, disable the Mailpit mail
 server — which points at a host that does not exist on the VPS, so leaving it would make every
-outgoing mail fail silently — repoint <code>web.base.url</code> at the environment's domain, dropping
-<code>web.base.url.freeze</code> so the new value is the one Odoo uses, and <strong>since 3.18 clear the compiled web
-assets</strong>, which Odoo rebuilds on the first request. <strong>Staging only</strong> also disables scheduled actions, mail servers and payment
-providers; doing that to production would stop the crons of the instance you are launching.</p>
+outgoing mail fail silently — drop <code>web.base.url.freeze</code>, and <strong>since 3.18 clear the compiled web
+assets</strong>, which Odoo rebuilds on the first request. When the environment has a <code>domain</code> configured,
+<code>web.base.url</code> is repointed at it; without one it keeps whatever the source had.</p>
+<p><strong>Staging only</strong> also switches off scheduled actions, mail servers, fetchmail and payment providers,
+and clears the Enterprise subscription code — doing that to production would stop the crons of the
+instance you are launching, and give away its subscription.</p>
 <p>The admin password of a seeded database is not replaced — its users keep theirs — and the closing
 panel says so instead of promising a new one.</p>
 <h3 id="tuning-odoo-per-environment">Tuning Odoo per environment</h3>
@@ -2621,10 +2623,10 @@ cannot be recovered afterwards.</p>
 </blockquote>
 <p>A file is recognised by its content, not by its extension, and an archive with a single bad member
 is rejected whole rather than partly unpacked.</p>
-<p>The destination is neutralized exactly as a seeded one is, and by the same rule: both regenerate the
-database UUID, archive the Mailpit mail server, clear the compiled web assets and repoint
-<code>web.base.url</code>; <strong>only an import into <code>stage</code></strong> also switches off crons, mail servers, fetchmail and
-payment providers.</p>
+<p>The destination is neutralized exactly as a seeded one is, and by the same rule — see
+<a href="#seeding-an-environment-with-a-local-database">the list under seeding</a>. <strong>Only an import into
+<code>stage</code></strong> switches off crons, mail servers, fetchmail and payment providers and clears the Enterprise
+subscription code; an import into <code>prod</code> leaves all of that running.</p>
 <blockquote>
 <p><strong>There is no backup and no rollback.</strong> The destination database is dropped before the new one is
 restored, so it is gone the moment the import starts — nothing keeps a copy. If the restore fails
@@ -2640,7 +2642,8 @@ risk, because the source is a database already running on your own server.</p>
 </blockquote>
 <h3 id="what-the-import-pre-flight-checks">What the import pre-flight checks</h3>
 <p>Like the deploy, the import opens with a read-only pre-flight — local checks first, and only if they
-pass, one SSH session. Every one of them blocks; there are no warnings:</p>
+pass, one SSH session. Every one of them blocks; there are no warnings. <strong>Four of them only run with
+<code>--from-env</code></strong>, which is worth knowing because it means the <code>--file</code> path is checked less:</p>
 <table>
 <thead>
 <tr>
@@ -2655,15 +2658,15 @@ pass, one SSH session. Every one of them blocks; there are no warnings:</p>
 </tr>
 <tr>
 <td><code>same host</code></td>
-<td><code>--from-env</code> when the two environments are on different servers — download a dump and use <code>--file</code></td>
+<td><em>(<code>--from-env</code>)</em> The two environments are on different servers — download a dump and use <code>--file</code>. It compares the host and port as written in <code>instance.yaml</code>, so the same machine spelled once as an IP and once as a name counts as two</td>
 </tr>
 <tr>
 <td><code>native pair</code></td>
-<td>Two <code>native</code> environments on one host: they share the Odoo service, so stopping it would stop both</td>
+<td><em>(<code>--from-env</code>)</em> Two <code>native</code> environments on one host: they share the Odoo service, so stopping it would stop both</td>
 </tr>
 <tr>
 <td><code>odoo version</code></td>
-<td>A database from a different Odoo series than the destination runs</td>
+<td>A database from a different Odoo series than the destination runs. With <code>--file</code> it can only tell for an Odoo zip, which carries a <code>manifest.json</code>: a <code>.sql</code> or a custom dump says nothing about its series and the check passes without comparing</td>
 </tr>
 <tr>
 <td><code>import file</code></td>
@@ -2679,11 +2682,11 @@ pass, one SSH session. Every one of them blocks; there are no warnings:</p>
 </tr>
 <tr>
 <td><code>source database</code></td>
-<td>A <code>--from-env</code> database that is not on that server</td>
+<td><em>(<code>--from-env</code>)</em> A database that is not on that server</td>
 </tr>
 <tr>
 <td><code>postgresql version</code></td>
-<td>A dump from a PostgreSQL newer than the destination's</td>
+<td><em>(<code>--from-env</code>)</em> The source environment runs a PostgreSQL newer than the destination's. It compares the two live servers, never the contents of a dump</td>
 </tr>
 <tr>
 <td><code>disk space</code></td>
@@ -2691,10 +2694,18 @@ pass, one SSH session. Every one of them blocks; there are no warnings:</p>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>With <code>--file</code>, nothing checks the PostgreSQL version.</strong> That comparison exists only between two
+environments. A dump taken from a newer PostgreSQL than the destination runs will fail during the
+restore — and by then the old database is already gone.</p>
+</blockquote>
 <p>Two things are reported afterwards without blocking: an import that carries no filestore, which
 means missing attachments, and a restore that ignored some statements — usually roles and ACLs, but
 worth comparing against the source.</p>
 <blockquote>
+<p><strong>The secrets file stops describing the admin.</strong> After an import, <code>.rkd/secrets/instance_&lt;env&gt;_db.env</code>
+no longer matches the users of the database that environment now serves — those came with the
+source.</p>
 <p><strong>The mark it leaves changes what a later deploy does.</strong> An import writes the same
 <code>rkd.seeded_from</code> mark a seed does, so a later <code>rkd instance deploy</code> of that environment sees the
 database as already seeded and leaves it alone. Importing protects what you imported from being
@@ -2724,7 +2735,7 @@ want:</p>
 </tr>
 <tr>
 <td>What it does to an existing database</td>
-<td>Never overwrites one</td>
+<td>Refuses one that already serves an Odoo it did not seed</td>
 <td><strong>Replaces it</strong> — that is the point</td>
 </tr>
 <tr>
