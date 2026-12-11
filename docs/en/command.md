@@ -171,13 +171,21 @@ longer produce an environment that will not start.
 rkd up -d
 ~~~
 
-* Check the status of your containers:
+* Check the status of your containers and your last deployments:
 
 ~~~
 rkd status
 ~~~
 
 ![rkd status](../img/term-status.svg)
+
+> **`rkd status` grew two tables in 3.22.** Besides the raw `docker compose ps` it always printed, it
+> now compares what is *declared* against what is *there*: a **Services** table with every service
+> your `docker-compose.yaml` declares and whether it is running, and a **Deployments** table with the
+> last recorded outcome for every target in `.rkd/deploy.yaml` and every environment in
+> `.rkd/instance.yaml`. A target that was never deployed says so. Without Docker installed the
+> command now says it on stderr and still prints the deployment table, instead of stopping at the
+> first line.
 
 * Stop all containers:
 
@@ -363,9 +371,21 @@ rkd launch
 
 A rocket climbs a field of stars on the terminal's alternate screen — like `vim` or `less`, so your
 scrollback is left alone — and the flight ends on one of six lines of the "Zen of Odoo" about
-customizing with Studio. The six lines are in Spanish, whatever your locale. The animation is skipped without a TTY, with `TERM` set to `dumb` or
-`unknown`, or on a terminal smaller than 25×13, but **the message is printed anyway**, so
-`rkd launch | cat` still reads. It respects `NO_COLOR`.
+customizing with Studio. The six lines are in Spanish, whatever your locale. The animation is skipped
+without a TTY, with `TERM` set to `dumb` or `unknown`, or on a terminal smaller than 25×13, but **the
+message is printed anyway**, so `rkd launch | cat` still reads. It respects `NO_COLOR`.
+
+**Since 3.19 the last line is a hint**, and it leads to a second hidden command:
+
+~~~
+rkd snoopy
+~~~
+
+Fourteen seconds of the Apollo 13 burn, drawn in braille, followed by why those fourteen seconds
+matter — the burn that brought the crew home was timed by hand on a wristwatch. Like `launch`, the
+animation is skipped without a TTY, with `TERM` set to `dumb` or `unknown`, or where the terminal
+cannot print braille — and it needs more room: **40×17**, against `launch`'s 25×13. The text is
+printed either way.
 
 ---
 
@@ -755,12 +775,20 @@ rkd traefik guide
 >
 > A deployed instance needs nothing: its compose file is regenerated on every `rkd instance deploy`.
 
-> **With `workers` commented out, `/websocket` answers 502 through the domain.** The scaffold leaves
-> `; workers = 4` commented in `config/odoo.conf`, and with `workers = 0` Odoo listens on 8069 only —
-> so the longpolling router has nothing to reach. Discuss and the chatter break through the Traefik
-> domain while they work on `localhost:8069`. Uncomment `workers` to fix it. This is your local
-> project's `odoo.conf`, so it bites in both modes; a **deployed instance** is unaffected, because
-> `rkd instance` writes at least one worker into the conf it generates.
+> **Fixed in 3.21: `/websocket` no longer answers 502 without workers.** Enabling Traefik now reads
+> `workers` from `config/odoo.conf`. With no workers — the scaffold leaves `; workers = 4` commented
+> — it does not write the longpolling router at all, so `/websocket` and `/longpolling` land on 8069,
+> where a threaded Odoo serves them. Discuss and the chatter work through the domain again. It tells
+> you when it does that:
+>
+> ~~~
+> No workers in config/odoo.conf: /websocket and /longpolling go to 8069.
+> After enabling workers, run rkd traefik off and on again.
+> ~~~
+>
+> The override is written once, so **changing `workers` later means `rkd traefik off` and `on`
+> again** — in either direction. Same for a project whose directory name contains a dot, which used
+> to make Traefik discard the router entirely.
 
 > **`off` only removes the override.** Your `docker-compose.yaml` is never touched, so reconfiguring
 > means `rkd traefik off` and then `on` again. When `.rkd/instance.yaml` exists, `rkd traefik status`
@@ -842,6 +870,14 @@ assets**, which Odoo rebuilds on the first request. When the environment has a `
 **Staging only** also switches off scheduled actions, mail servers, fetchmail and payment providers,
 and clears the Enterprise subscription code — doing that to production would stop the crons of the
 instance you are launching, and give away its subscription.
+
+> **Towards staging, Odoo neutralizes the database too (3.20).** From Odoo 16 the deploy also runs
+> Odoo's own `odoo neutralize` after Rocketdoo's own statements: the `neutralize.sql` of every
+> installed module, plus the mark that makes Odoo show the database as neutralized. It does not run
+> towards production. Odoo 15 has no such command, and a series Rocketdoo cannot read is treated the
+> same way — the deploy says so and only Rocketdoo's list is applied. **If that step fails the
+> database is dropped and the restore fails**, so a seed or an import into staging that used to end
+> green can now stop; check that `odoo_version` in `.rkd/instance.yaml` is right.
 
 The admin password of a seeded database is not replaced — its users keep theirs — and the closing
 panel says so instead of promising a new one.
@@ -927,7 +963,7 @@ Two mistakes are refused rather than deployed: a negative number, and a `limit_m
 > facts about the server and sorts them into **blockers** and **warnings**. A blocker stops the
 > deploy before anything is written.
 
-The checks: `vps connection`, `docker`, `sudo`, `remote path`, `disk space`, `memory`,
+The checks: `vps connection`, `docker`, `sudo`, `remote path`, `remote path syntax`, `disk space`, `memory`,
 `ssh key file`, `ssh agent`, `ssh agent socket`, `gitman file`, `gitman repositories`,
 `gitman dependency script`, `enterprise directory`, `enterprise repository`, `postgresql version`,
 `database identifiers`, `native host`, `seed database`, `traefik` and `public url`. Seeding adds two
@@ -1039,6 +1075,7 @@ pass, one SSH session. Every one of them blocks; there are no warnings. **Four o
 | Check | What it refuses |
 |---|---|
 | `database identifiers` | A `db_user` or `db_name` PostgreSQL would not accept |
+| `remote path syntax` | *(3.21)* A `remote_path` that is not usable inside a remote command: it has to be absolute, below `/`, and made of letters, digits and `. _ - / @ + :` — no spaces. The wizard and the GUI refuse it too, before writing anything |
 | `same host` | *(`--from-env`)* The two environments are on different servers — download a dump and use `--file`. It compares the host and port as written in `instance.yaml`, so the same machine spelled once as an IP and once as a name counts as two |
 | `native pair` | *(`--from-env`)* Two `native` environments on one host: they share the Odoo service, so stopping it would stop both |
 | `odoo version` | A database from a different Odoo series than the destination runs. With `--file` it can only tell for an Odoo zip, which carries a `manifest.json`: a `.sql` or a custom dump says nothing about its series and the check passes without comparing |

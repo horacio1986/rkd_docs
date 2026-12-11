@@ -615,6 +615,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Comandos para los Despliegues:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#que-hace-un-despliegue-ahora-paso-a-paso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qué hace un despliegue ahora, paso a paso
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#el-backup-vive-en-el-servidor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        El backup vive en el servidor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#que-se-desplego" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qué se desplegó
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -824,6 +863,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Comandos para los Despliegues:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#que-hace-un-despliegue-ahora-paso-a-paso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qué hace un despliegue ahora, paso a paso
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#el-backup-vive-en-el-servidor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        El backup vive en el servidor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#que-se-desplego" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qué se desplegó
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -945,7 +1023,7 @@ framework por defecto buscara los modulos en dicho directorio.</p>
 </blockquote>
 <hr />
 <h2 id="comandos-para-los-despliegues">Comandos para los Despliegues:</h2>
-<p>Cinco de los seis subcomandos existen también como alias de nivel raíz, que es lo que lista <code>rkd --help</code>:</p>
+<p>Cinco de los siete subcomandos existen también como alias de nivel raíz, que es lo que lista <code>rkd --help</code>:</p>
 <table>
 <thead>
 <tr>
@@ -984,6 +1062,11 @@ framework por defecto buscara los modulos en dicho directorio.</p>
 <td><code>rkd deploy run -t NOMBRE [-m MOD]… [--dry-run] [--skip-backup] [--skip-validation] [-y/--yes]</code></td>
 <td><code>rkd deploy-run</code></td>
 <td>Desplegar a un destino</td>
+</tr>
+<tr>
+<td><code>rkd deploy history [-n N] [-t NOMBRE]</code></td>
+<td>—</td>
+<td>Ver qué se desplegó, lo más reciente primero</td>
 </tr>
 </tbody>
 </table>
@@ -1049,12 +1132,86 @@ para todo proyecto. Los dos pasan ahora por el mismo punto de entrada que la CLI
 anteriores, desplegá desde la terminal.</p>
 </blockquote>
 <hr />
+<h3 id="que-hace-un-despliegue-ahora-paso-a-paso">Qué hace un despliegue ahora, paso a paso</h3>
+<blockquote>
+<p><strong>Reescrito en la 3.21.</strong> Las validaciones, el backup y el rollback se leían del lugar equivocado
+del <code>deploy.yaml</code>: <code>rkd deploy init</code> las escribe en el nivel superior, y el deployer las buscaba
+adentro del target. <strong>Las validaciones no corrían nunca</strong> — y el rollback era peor que inútil: el
+backup copiaba los módulos desde tu fuente local, así que revertir volvía a subir el mismísimo
+código que acababa de fallar.</p>
+</blockquote>
+<p>Una corrida pasa ahora por seis pasos, en este orden:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Validating configuration...
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Validating modules...
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Checking connectivity...
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Creating backup...
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>Deploying modules...
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Executing post-deploy actions...
+</span></code></pre></div>
+<p>Que falle cualquiera de los primeros tres corta el despliegue sin tocar el servidor; el backup es
+el primer paso que escribe ahí, y lo único que escribe es la copia que está tomando. Que falle
+mientras despliega dispara el rollback. Que fallen las acciones post-deploy se
+informa como aviso — los módulos ya están puestos, así que el despliegue cuenta como <code>partial</code> y no
+como fallido.</p>
+<blockquote>
+<p><strong>Las validaciones ahora corren de verdad, así que un despliegue que antes pasaba puede frenar.</strong>
+Un XML roto o un manifiesto mal escrito se detecta antes de abrir SSH, donde antes viajaba al
+servidor. Si para una corrida necesitás el comportamiento anterior, <code>--skip-validation</code> las apaga —
+ahora es un interruptor real, no un no-op.</p>
+</blockquote>
+<h3 id="el-backup-vive-en-el-servidor">El backup vive en el servidor</h3>
+<blockquote>
+<p><strong>Cambió en la 3.21.</strong> El <code>backup.path</code> del <code>deploy.yaml</code> describía un directorio de tu máquina;
+ahí ya no escribe nadie. Ahora nombra un directorio <strong>en el VPS</strong>, y una ruta relativa cuelga del
+home del usuario SSH, no de tu proyecto.</p>
+</blockquote>
+<p>Antes de copiar nada, el deployer copia cada módulo que va a reemplazar a
+<code>&lt;backup.path&gt;/&lt;clave&gt;/&lt;timestamp&gt;/</code>, donde <code>&lt;clave&gt;</code> es la ruta remota de addons con sus barras
+convertidas en guiones bajos — <code>/mnt/extra-addons</code> queda como <code>mnt_extra-addons</code>. Conserva los
+<code>keep_last</code> más nuevos (3 por defecto). Odoo.sh no tiene paso de backup: ahí el rollback revierte el commit que empujó este
+deployer.</p>
+<p>Hay tres errores de configuración que ahora se rechazan antes de conectarse: una ruta de addons que
+no sea absoluta, un <code>backup.path</code> que empiece con <code>~</code>, y un <code>keep_last</code> que no sea un entero. Los dos
+últimos sólo se chequean con el backup habilitado, así que <code>--skip-backup</code> también los saltea.</p>
+<blockquote>
+<p><strong>El rollback restaura lo que el backup tenga.</strong> Si el despliegue falla, cada módulo de esa corrida
+se saca del destino y se vuelve a poner la copia guardada; Odoo se reinicia sólo si tu
+<code>post_deploy</code> lo pide. Con <code>--skip-backup</code> no hay nada que restaurar, y el despliegue lo dice en
+vez de simular que revirtió. Las copias viejas en tu <code>.rkd/deploy_backups/</code> local quedaron
+huérfanas y se pueden borrar.</p>
+<p><strong>Los <code>*.env</code> de los módulos ya no viajan (3.21).</strong> El empaquetador excluía <code>.env</code> por nombre
+exacto, así que un <code>prod.env</code> adentro de un módulo llegaba al VPS o al repositorio de Odoo.sh.
+Ahora se excluye cualquier <code>*.env</code>; el <code>*.env.example</code> sigue viajando. Además, declarar
+<code>modules.exclude_patterns</code> en el <code>deploy.yaml</code> antes <strong>reemplazaba</strong> las exclusiones de fábrica
+(<code>.git</code>, <code>__pycache__</code>, <code>tests</code>…) — ahora las tuyas se suman a ellas.</p>
+</blockquote>
+<h3 id="que-se-desplego">Qué se desplegó</h3>
+<blockquote>
+<p><strong>Nuevo en la 3.22.</strong> Cada despliegue real —de módulos, de instancias y de importaciones de base,
+desde la CLI o desde la GUI— agrega una línea a <code>.rkd/history.jsonl</code>, y <code>rkd deploy history</code> la
+lee de vuelta.</p>
+</blockquote>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>rkd deploy history                 # los últimos 20, lo más reciente primero
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>rkd deploy history -n 0            # todos
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>rkd deploy history -t production   # un destino o entorno
+</span></code></pre></div>
+<p><img alt="rkd deploy history" src="../../img/term-deploy-history.svg" /></p>
+<p>Una simulación no registra nada, y responder <em>no</em> a la confirmación tampoco: eso vuelve antes de
+que el despliegue arranque. Un despliegue que falló sí queda registrado, y también uno que
+interrumpís con <code>Ctrl-C</code> una vez en marcha: justamente de eso se trata. Cada línea lleva el destino, el host, el resultado, cuándo
+corrió y cuánto tardó, el commit de git, y para un despliegue de módulos los módulos que llevó.</p>
+<p><code>.rkd/deploy.log</code> corre la misma suerte: la sección <code>logging</code> del <code>deploy.yaml</code> existía desde antes
+pero no la leía nadie, y ahora se escribe de verdad. Los dos archivos están gitignoreados, los dos
+quedan afuera de <code>rkd pack</code>, y a los dos se les redactan las credenciales — por una heurística, así
+que un secreto con una forma inusual podría colarse igual. Tratalos como archivos que conocen tus
+hosts.</p>
+<hr />
 <h2 id="despliegue-en-odoo-sh">Despliegue en Odoo SH</h2>
 <p>Para comenzar es necesario primero que nada el desarrollador, debe tener acceso como desarrollador en el ambiente Odoo SH y permisos con su repositorio
 para poder ejecutar un despligue en una instancia en Odoo SH. Por esto es clave tambien, en el momento de haber creado el ambiente de desarrollo, elegir
 la opcion de gestionar repositorios privados; ya que esto le listara sus llaves ssh conectados con su repositorio en Github.</p>
 <p>En esta y en todas las ocaciones de despliegue usaremos el comando:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>rkd deploy init
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rkd deploy init
 </span></code></pre></div>
 <p>Este comando nos dara inicio a la configuracion de nuestro depspliegue, siguiendo paso a paso los parametros necesarios para poder luego correr el 
 despliegue de nuestra aplicacion.</p>
@@ -1115,13 +1272,13 @@ el mismo nos listara todos los targets creados.</p>
 </blockquote>
 <p><img alt="deploy-view-config" src="../../img/deploy-view-config.png" /></p>
 <h2 id="ejecutando-un-despliegue-en-odoo-sh">Ejecutando un despliegue en ODOO SH</h2>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>rkd deploy run --help
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>rkd deploy run --help
 </span></code></pre></div>
 <p><img alt="deploy-run-help" src="../../img/deploy-run-help.png" /></p>
 <ul>
 <li>Este comando nos muestra las opciones y banderas para lanzar el despliegue, recomendable determinar el target y el modulo cuando gestionemos mas de uno.</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rkd deploy run --target &quot;my target&quot;
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>rkd deploy run --target &quot;my target&quot;
 </span></code></pre></div>
 <p><img alt="deploy-first-run" src="../../img/deploy-first-run.png" /></p>
 <p><img alt="deploy-run-view" src="../../img/deploy-run-view.png" /></p>

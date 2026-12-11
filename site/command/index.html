@@ -1813,11 +1813,20 @@ add-ons (subscription required) next to <code>addons/</code> before you run <cod
 <div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rkd up -d
 </span></code></pre></div>
 <ul>
-<li>Check the status of your containers:</li>
+<li>Check the status of your containers and your last deployments:</li>
 </ul>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>rkd status
 </span></code></pre></div>
 <p><img alt="rkd status" src="../img/term-status.svg" /></p>
+<blockquote>
+<p><strong><code>rkd status</code> grew two tables in 3.22.</strong> Besides the raw <code>docker compose ps</code> it always printed, it
+now compares what is <em>declared</em> against what is <em>there</em>: a <strong>Services</strong> table with every service
+your <code>docker-compose.yaml</code> declares and whether it is running, and a <strong>Deployments</strong> table with the
+last recorded outcome for every target in <code>.rkd/deploy.yaml</code> and every environment in
+<code>.rkd/instance.yaml</code>. A target that was never deployed says so. Without Docker installed the
+command now says it on stderr and still prints the deployment table, instead of stopping at the
+first line.</p>
+</blockquote>
 <ul>
 <li>Stop all containers:</li>
 </ul>
@@ -1977,9 +1986,17 @@ It is a hint.</p>
 </span></code></pre></div>
 <p>A rocket climbs a field of stars on the terminal's alternate screen — like <code>vim</code> or <code>less</code>, so your
 scrollback is left alone — and the flight ends on one of six lines of the "Zen of Odoo" about
-customizing with Studio. The six lines are in Spanish, whatever your locale. The animation is skipped without a TTY, with <code>TERM</code> set to <code>dumb</code> or
-<code>unknown</code>, or on a terminal smaller than 25×13, but <strong>the message is printed anyway</strong>, so
-<code>rkd launch | cat</code> still reads. It respects <code>NO_COLOR</code>.</p>
+customizing with Studio. The six lines are in Spanish, whatever your locale. The animation is skipped
+without a TTY, with <code>TERM</code> set to <code>dumb</code> or <code>unknown</code>, or on a terminal smaller than 25×13, but <strong>the
+message is printed anyway</strong>, so <code>rkd launch | cat</code> still reads. It respects <code>NO_COLOR</code>.</p>
+<p><strong>Since 3.19 the last line is a hint</strong>, and it leads to a second hidden command:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>rkd snoopy
+</span></code></pre></div>
+<p>Fourteen seconds of the Apollo 13 burn, drawn in braille, followed by why those fourteen seconds
+matter — the burn that brought the crew home was timed by hand on a wristwatch. Like <code>launch</code>, the
+animation is skipped without a TTY, with <code>TERM</code> set to <code>dumb</code> or <code>unknown</code>, or where the terminal
+cannot print braille — and it needs more room: <strong>40×17</strong>, against <code>launch</code>'s 25×13. The text is
+printed either way.</p>
 <hr />
 <h2 id="project-dependencies-requirementstxt">📦 Project dependencies (<code>requirements.txt</code>)</h2>
 <blockquote>
@@ -1988,9 +2005,9 @@ customizing with Studio. The six lines are in Spanish, whatever your locale. The
 ignored entirely.</p>
 </blockquote>
 <p>This is where the Python packages your own modules declare in <code>external_dependencies</code> belong:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a># requirements.txt
-</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>authlib
-</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>python-ldap
+<div class="language-text highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a># requirements.txt
+</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>authlib
+</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>python-ldap
 </span></code></pre></div>
 <p>Rocketdoo installs it in the three places it builds Odoo:</p>
 <table>
@@ -2026,9 +2043,9 @@ nothing: both are regenerated on every deploy, so redeploying is enough.</p>
 </blockquote>
 <h3 id="when-the-build-stops-because-odoo-no-longer-imports">When the build stops because Odoo no longer imports</h3>
 <p>The install is followed by a check, and the build fails if it does not pass:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>ERROR: Odoo stopped importing after installing requirements.txt. A dependency upgraded a package
-</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>Odoo relies on; if the traceback above names OpenSSL/GEN_EMAIL, add &#39;pyopenssl&#39; to requirements.txt
-</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>(#336).
+<div class="language-text highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>ERROR: Odoo stopped importing after installing requirements.txt. A dependency upgraded a package
+</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>Odoo relies on; if the traceback above names OpenSSL/GEN_EMAIL, add &#39;pyopenssl&#39; to requirements.txt
+</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>(#336).
 </span></code></pre></div>
 <p>A dependency of yours can upgrade a package Odoo itself relies on and leave Odoo unable to start —
 the measured case is <code>authlib</code>, which pulls a newer <code>cryptography</code> and strands the <code>pyOpenSSL</code> that
@@ -2053,13 +2070,13 @@ removes the step, not what it already installed.</p>
 addon, a repository of your own — so they are not vendored into your git history. The clone happens
 inside the image, under <code>/usr/lib/python3/dist-packages/odoo/external_addons</code>, not in a folder of
 your project.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>rkd gitman init           # create gitman.yaml and wire it into the project
-</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>rkd gitman init --force   # overwrite an existing gitman.yaml
+<div class="language-text highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>rkd gitman init           # create gitman.yaml and wire it into the project
+</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>rkd gitman init --force   # overwrite an existing gitman.yaml
 </span></code></pre></div>
 <p>The command writes <code>gitman.yaml</code> and adds the cloned paths to the <code>addons_path</code> in
 <code>config/odoo.conf</code>. When you declare at least one repository it also makes sure the <code>Dockerfile</code>
 actually runs <code>gitman install</code> at build time. Then rebuild:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>rkd build --rebuild
+<div class="language-text highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>rkd build --rebuild
 </span></code></pre></div>
 <p>The same file can be edited from the GUI, on the <strong>Modules</strong> screen — see
 <a href="../gui/#modules">External repos</a>.</p>
@@ -2091,13 +2108,13 @@ when Gitman is saved, not when the project starts.</p>
 <p>A project created without third-party repositories used to have the two Gitman lines commented out
 forever, so writing <code>gitman.yaml</code> later changed nothing — the image did not even copy it. Since 3.17
 saving Gitman repairs the <code>Dockerfile</code> and tells you so:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>✓ Dockerfile now runs gitman install
+<div class="language-text highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>✓ Dockerfile now runs gitman install
 </span></code></pre></div>
 <p>If the <code>Dockerfile</code> was edited by hand the repair does not recognise it, and rather than guess it
 leaves the file alone and names the two lines you need:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>⚠  Dockerfile does not run gitman; add these lines:
-</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>COPY ./gitman.yaml /usr/lib/python3/dist-packages/odoo/
-</span><span id="__span-34-3"><a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>RUN gitman install -r /usr/lib/python3/dist-packages/odoo/
+<div class="language-text highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>⚠  Dockerfile does not run gitman; add these lines:
+</span><span id="__span-35-2"><a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>COPY ./gitman.yaml /usr/lib/python3/dist-packages/odoo/
+</span><span id="__span-35-3"><a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>RUN gitman install -r /usr/lib/python3/dist-packages/odoo/
 </span></code></pre></div>
 <blockquote>
 <p><strong>The warning arrives when you save, not when you rebuild.</strong> Nothing checks the <code>Dockerfile</code> at
@@ -2118,12 +2135,12 @@ Rocketdoo. It lints your addons and, optionally, installs them against a real Od
 <ul>
 <li>Generate <code>.github/workflows/rkd-ci.yml</code>:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>rkd ci init
+<div class="language-text highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>rkd ci init
 </span></code></pre></div>
 <p>On a terminal this <strong>asks you when the install job should run</strong>, defaulting to <code>pull_request</code>.
 Answer up front, or skip the question entirely:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>rkd ci init -y                              # take the default, no question
-</span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>rkd ci init --install-trigger never         # lint only
+<div class="language-text highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>rkd ci init -y                              # take the default, no question
+</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>rkd ci init --install-trigger never         # lint only
 </span></code></pre></div>
 <p><img alt="rkd ci init -y" src="../img/term-ci-init.svg" /></p>
 <table>
@@ -2155,7 +2172,7 @@ and <code>Overwritten:</code> when you pass it.</p>
 <ul>
 <li>Regenerate the files a clean clone does not carry:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>rkd ci prepare
+<div class="language-text highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>rkd ci prepare
 </span></code></pre></div>
 <p><img alt="rkd ci prepare" src="../img/term-ci-prepare.svg" /></p>
 <p><code>config/odoo.conf</code> and <code>odoo_pg_pass</code> are gitignored — they hold credentials — so a fresh clone does
@@ -2175,7 +2192,7 @@ whole step and says nothing.</p>
 <ul>
 <li>List the installable modules Odoo can actually reach:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>rkd ci modules
+<div class="language-text highlight"><pre><span></span><code><span id="__span-39-1"><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>rkd ci modules
 </span></code></pre></div>
 <p><img alt="rkd ci modules" src="../img/term-ci-modules.svg" /></p>
 <p>Prints them comma-separated on stdout, for <code>MODULES=$(rkd ci modules)</code> inside the workflow.</p>
@@ -2237,23 +2254,23 @@ workflow.</p>
 <ul>
 <li>Enable Mailpit (start service + configure Odoo SMTP automatically):</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-39-1"><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>rkd mail on
+<div class="language-text highlight"><pre><span></span><code><span id="__span-40-1"><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>rkd mail on
 </span></code></pre></div>
 <ul>
 <li>Disable Mailpit and restore default SMTP settings:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-40-1"><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>rkd mail off
+<div class="language-text highlight"><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>rkd mail off
 </span></code></pre></div>
 <ul>
 <li>Check the current Mailpit status:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>rkd mail status
+<div class="language-text highlight"><pre><span></span><code><span id="__span-42-1"><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>rkd mail status
 </span></code></pre></div>
 <p><img alt="rkd mail status" src="../img/term-mail-status.svg" /></p>
 <ul>
 <li>Open the Mailpit web interface in the browser:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-42-1"><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>rkd mail open
+<div class="language-text highlight"><pre><span></span><code><span id="__span-43-1"><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>rkd mail open
 </span></code></pre></div>
 <h3 id="mailpit-picks-a-free-host-port">Mailpit picks a free host port</h3>
 <blockquote>
@@ -2281,9 +2298,9 @@ but left Odoo still pointing at whatever mail server the database had.</p>
 is never at risk. The record is matched by name plus <code>smtp_host</code>: if you rename it by hand, <code>off</code>
 will not find it (and says so) and <code>on</code> will create a new one.</p>
 <p><strong>Multi-database projects need <code>--db</code>:</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-43-1"><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>rkd mail on --db my_database
-</span><span id="__span-43-2"><a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>rkd mail status --db my_database
-</span><span id="__span-43-3"><a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a>rkd mail off --db my_database
+<div class="language-text highlight"><pre><span></span><code><span id="__span-44-1"><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>rkd mail on --db my_database
+</span><span id="__span-44-2"><a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>rkd mail status --db my_database
+</span><span id="__span-44-3"><a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a>rkd mail off --db my_database
 </span></code></pre></div>
 <p>With exactly one database in the project it is picked automatically. With two or more and no
 <code>--db</code>, the command neither reads nor writes the record, and tells you.</p>
@@ -2302,13 +2319,13 @@ exist, but it does not read or write <code>from_filter</code>.</p>
 <ul>
 <li>Enable Traefik for this project (interactive wizard — prompts for domain and mode):</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-44-1"><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>rkd traefik on
+<div class="language-text highlight"><pre><span></span><code><span id="__span-45-1"><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>rkd traefik on
 </span></code></pre></div>
 <ul>
 <li>Enable with specific options:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-45-1"><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>rkd traefik on --domain myproject.local --mode local
-</span><span id="__span-45-2"><a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a>rkd traefik on --domain myproject.com --mode production --email ops@example.com
+<div class="language-text highlight"><pre><span></span><code><span id="__span-46-1"><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>rkd traefik on --domain myproject.local --mode local
+</span><span id="__span-46-2"><a id="__codelineno-46-2" name="__codelineno-46-2" href="#__codelineno-46-2"></a>rkd traefik on --domain myproject.com --mode production --email ops@example.com
 </span></code></pre></div>
 <blockquote>
 <p><strong><code>--email</code> was added in 3.11.</strong> With <code>--domain</code>, <code>--mode</code>, <code>--traefik-dir</code> and <code>--email</code> the
@@ -2317,17 +2334,17 @@ wizard runs unattended, which is what a script or a CI job needs.</p>
 <ul>
 <li>Disable Traefik for this project (restores direct port access):</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-46-1"><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>rkd traefik off
+<div class="language-text highlight"><pre><span></span><code><span id="__span-47-1"><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>rkd traefik off
 </span></code></pre></div>
 <ul>
 <li>Show Traefik integration status:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-47-1"><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>rkd traefik status
+<div class="language-text highlight"><pre><span></span><code><span id="__span-48-1"><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a>rkd traefik status
 </span></code></pre></div>
 <ul>
 <li>Show step-by-step guide to configure local domains (<code>/etc/hosts</code> and WSL2):</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-48-1"><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a>rkd traefik guide
+<div class="language-text highlight"><pre><span></span><code><span id="__span-49-1"><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>rkd traefik guide
 </span></code></pre></div>
 <blockquote>
 <p>Traefik modes:
@@ -2340,16 +2357,21 @@ discarded them: <strong><code>--mode local</code> wrote every file, started the 
 everything</strong>, and in <code>production</code> plain HTTP returned 404 instead of redirecting. The renders now
 name the service explicitly. Since enabling refuses to run over an existing override, an affected
 project is fixed by turning it off and on again:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-49-1"><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>rkd traefik off
-</span><span id="__span-49-2"><a id="__codelineno-49-2" name="__codelineno-49-2" href="#__codelineno-49-2"></a>rkd traefik on --domain myproject.local --mode local
+<div class="language-text highlight"><pre><span></span><code><span id="__span-50-1"><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>rkd traefik off
+</span><span id="__span-50-2"><a id="__codelineno-50-2" name="__codelineno-50-2" href="#__codelineno-50-2"></a>rkd traefik on --domain myproject.local --mode local
 </span></code></pre></div>
 <p>A deployed instance needs nothing: its compose file is regenerated on every <code>rkd instance deploy</code>.</p>
-<p><strong>With <code>workers</code> commented out, <code>/websocket</code> answers 502 through the domain.</strong> The scaffold leaves
-<code>; workers = 4</code> commented in <code>config/odoo.conf</code>, and with <code>workers = 0</code> Odoo listens on 8069 only —
-so the longpolling router has nothing to reach. Discuss and the chatter break through the Traefik
-domain while they work on <code>localhost:8069</code>. Uncomment <code>workers</code> to fix it. This is your local
-project's <code>odoo.conf</code>, so it bites in both modes; a <strong>deployed instance</strong> is unaffected, because
-<code>rkd instance</code> writes at least one worker into the conf it generates.</p>
+<p><strong>Fixed in 3.21: <code>/websocket</code> no longer answers 502 without workers.</strong> Enabling Traefik now reads
+<code>workers</code> from <code>config/odoo.conf</code>. With no workers — the scaffold leaves <code>; workers = 4</code> commented
+— it does not write the longpolling router at all, so <code>/websocket</code> and <code>/longpolling</code> land on 8069,
+where a threaded Odoo serves them. Discuss and the chatter work through the domain again. It tells
+you when it does that:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-51-1"><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>No workers in config/odoo.conf: /websocket and /longpolling go to 8069.
+</span><span id="__span-51-2"><a id="__codelineno-51-2" name="__codelineno-51-2" href="#__codelineno-51-2"></a>After enabling workers, run rkd traefik off and on again.
+</span></code></pre></div>
+<p>The override is written once, so <strong>changing <code>workers</code> later means <code>rkd traefik off</code> and <code>on</code>
+again</strong> — in either direction. Same for a project whose directory name contains a dot, which used
+to make Traefik discard the router entirely.</p>
 <p><strong><code>off</code> only removes the override.</strong> Your <code>docker-compose.yaml</code> is never touched, so reconfiguring
 means <code>rkd traefik off</code> and then <code>on</code> again. When <code>.rkd/instance.yaml</code> exists, <code>rkd traefik status</code>
 also points at <a href="#installing-traefik-on-the-vps"><code>rkd instance traefik</code></a>, which is the remote
@@ -2373,7 +2395,7 @@ last and ignored nested directories.</p>
 <ul>
 <li>Configure stage/production environments interactively (saves to <code>.rkd/instance.yaml</code>):</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-50-1"><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>rkd instance init
+<div class="language-text highlight"><pre><span></span><code><span id="__span-52-1"><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a>rkd instance init
 </span></code></pre></div>
 <blockquote>
 <p><strong>The wizard adds, it no longer replaces (3.11).</strong> Each environment is offered separately —
@@ -2385,7 +2407,7 @@ environment as <code>added</code>, <code>kept</code>, <code>updated</code> or <c
 <ul>
 <li>Start over, dropping whatever you do not configure again:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-51-1"><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>rkd instance init --force
+<div class="language-text highlight"><pre><span></span><code><span id="__span-53-1"><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a>rkd instance init --force
 </span></code></pre></div>
 <h3 id="what-the-wizard-asks">What the wizard asks</h3>
 <p>Per environment: deployment type, VPS host, SSH port and user, authentication (an SSH key chosen
@@ -2423,6 +2445,15 @@ assets</strong>, which Odoo rebuilds on the first request. When the environment 
 <p><strong>Staging only</strong> also switches off scheduled actions, mail servers, fetchmail and payment providers,
 and clears the Enterprise subscription code — doing that to production would stop the crons of the
 instance you are launching, and give away its subscription.</p>
+<blockquote>
+<p><strong>Towards staging, Odoo neutralizes the database too (3.20).</strong> From Odoo 16 the deploy also runs
+Odoo's own <code>odoo neutralize</code> after Rocketdoo's own statements: the <code>neutralize.sql</code> of every
+installed module, plus the mark that makes Odoo show the database as neutralized. It does not run
+towards production. Odoo 15 has no such command, and a series Rocketdoo cannot read is treated the
+same way — the deploy says so and only Rocketdoo's list is applied. <strong>If that step fails the
+database is dropped and the restore fails</strong>, so a seed or an import into staging that used to end
+green can now stop; check that <code>odoo_version</code> in <code>.rkd/instance.yaml</code> is right.</p>
+</blockquote>
 <p>The admin password of a seeded database is not replaced — its users keep theirs — and the closing
 panel says so instead of promising a new one.</p>
 <h3 id="tuning-odoo-per-environment">Tuning Odoo per environment</h3>
@@ -2431,22 +2462,22 @@ panel says so instead of promising a new one.</p>
 and time limits — is configurable per environment instead of being fixed by the environment's name.</p>
 </blockquote>
 <p>The wizard asks one question, defaulting to no:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-52-1"><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a>Performance: 2 workers, 1024 MiB soft limit, 120s request limit.
-</span><span id="__span-52-2"><a id="__codelineno-52-2" name="__codelineno-52-2" href="#__codelineno-52-2"></a>Tune Odoo&#39;s performance settings for this server? [y/n] (n)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-54-1"><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a>Performance: 2 workers, 1024 MiB soft limit, 120s request limit.
+</span><span id="__span-54-2"><a id="__codelineno-54-2" name="__codelineno-54-2" href="#__codelineno-54-2"></a>Tune Odoo&#39;s performance settings for this server? [y/n] (n)
 </span></code></pre></div>
 <p>Saying yes walks through the seven values with the effective ones as defaults, so answering through
 changes nothing. They are stored under <code>resources</code> in that environment's entry of
 <code>.rkd/instance.yaml</code>:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-53-1"><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a>environments:
-</span><span id="__span-53-2"><a id="__codelineno-53-2" name="__codelineno-53-2" href="#__codelineno-53-2"></a>  prod:
-</span><span id="__span-53-3"><a id="__codelineno-53-3" name="__codelineno-53-3" href="#__codelineno-53-3"></a>    resources:
-</span><span id="__span-53-4"><a id="__codelineno-53-4" name="__codelineno-53-4" href="#__codelineno-53-4"></a>      workers: 4
-</span><span id="__span-53-5"><a id="__codelineno-53-5" name="__codelineno-53-5" href="#__codelineno-53-5"></a>      max_cron_threads: 2
-</span><span id="__span-53-6"><a id="__codelineno-53-6" name="__codelineno-53-6" href="#__codelineno-53-6"></a>      limit_memory_soft: 2147483648    # bytes, per worker
-</span><span id="__span-53-7"><a id="__codelineno-53-7" name="__codelineno-53-7" href="#__codelineno-53-7"></a>      limit_memory_hard: 2684354560    # bytes, per worker
-</span><span id="__span-53-8"><a id="__codelineno-53-8" name="__codelineno-53-8" href="#__codelineno-53-8"></a>      limit_time_cpu: 600              # seconds
-</span><span id="__span-53-9"><a id="__codelineno-53-9" name="__codelineno-53-9" href="#__codelineno-53-9"></a>      limit_time_real: 1200            # seconds
-</span><span id="__span-53-10"><a id="__codelineno-53-10" name="__codelineno-53-10" href="#__codelineno-53-10"></a>      limit_request: 8192
+<div class="language-text highlight"><pre><span></span><code><span id="__span-55-1"><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a>environments:
+</span><span id="__span-55-2"><a id="__codelineno-55-2" name="__codelineno-55-2" href="#__codelineno-55-2"></a>  prod:
+</span><span id="__span-55-3"><a id="__codelineno-55-3" name="__codelineno-55-3" href="#__codelineno-55-3"></a>    resources:
+</span><span id="__span-55-4"><a id="__codelineno-55-4" name="__codelineno-55-4" href="#__codelineno-55-4"></a>      workers: 4
+</span><span id="__span-55-5"><a id="__codelineno-55-5" name="__codelineno-55-5" href="#__codelineno-55-5"></a>      max_cron_threads: 2
+</span><span id="__span-55-6"><a id="__codelineno-55-6" name="__codelineno-55-6" href="#__codelineno-55-6"></a>      limit_memory_soft: 2147483648    # bytes, per worker
+</span><span id="__span-55-7"><a id="__codelineno-55-7" name="__codelineno-55-7" href="#__codelineno-55-7"></a>      limit_memory_hard: 2684354560    # bytes, per worker
+</span><span id="__span-55-8"><a id="__codelineno-55-8" name="__codelineno-55-8" href="#__codelineno-55-8"></a>      limit_time_cpu: 600              # seconds
+</span><span id="__span-55-9"><a id="__codelineno-55-9" name="__codelineno-55-9" href="#__codelineno-55-9"></a>      limit_time_real: 1200            # seconds
+</span><span id="__span-55-10"><a id="__codelineno-55-10" name="__codelineno-55-10" href="#__codelineno-55-10"></a>      limit_request: 8192
 </span></code></pre></div>
 <p><strong>Every field is optional, and an absent one keeps the default the environment name implies</strong>, which
 is what Rocketdoo emitted before this existed — so an <code>instance.yaml</code> without a <code>resources</code> block
@@ -2530,7 +2561,7 @@ more conservative of the two. The other two limits do not move.</p>
 facts about the server and sorts them into <strong>blockers</strong> and <strong>warnings</strong>. A blocker stops the
 deploy before anything is written.</p>
 </blockquote>
-<p>The checks: <code>vps connection</code>, <code>docker</code>, <code>sudo</code>, <code>remote path</code>, <code>disk space</code>, <code>memory</code>,
+<p>The checks: <code>vps connection</code>, <code>docker</code>, <code>sudo</code>, <code>remote path</code>, <code>remote path syntax</code>, <code>disk space</code>, <code>memory</code>,
 <code>ssh key file</code>, <code>ssh agent</code>, <code>ssh agent socket</code>, <code>gitman file</code>, <code>gitman repositories</code>,
 <code>gitman dependency script</code>, <code>enterprise directory</code>, <code>enterprise repository</code>, <code>postgresql version</code>,
 <code>database identifiers</code>, <code>native host</code>, <code>seed database</code>, <code>traefik</code> and <code>public url</code>. Seeding adds two
@@ -2539,27 +2570,27 @@ the server's will not restore — and raises the disk space floor by twice the s
 <p><code>--dry-run</code> used to print "Deployment successful" without touching the VPS, while still writing a
 secrets file locally. It now runs that same pre-flight, connects only to read, <strong>writes nothing</strong>,
 and exits non-zero when something blocks — so this chain finally means what it looks like:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-54-1"><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a>rkd instance deploy --env prod --dry-run &amp;&amp; rkd instance deploy --env prod
+<div class="language-text highlight"><pre><span></span><code><span id="__span-56-1"><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a>rkd instance deploy --env prod --dry-run &amp;&amp; rkd instance deploy --env prod
 </span></code></pre></div>
 <ul>
 <li>Deploy to the staging environment:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-55-1"><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a>rkd instance deploy --env stage
+<div class="language-text highlight"><pre><span></span><code><span id="__span-57-1"><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a>rkd instance deploy --env stage
 </span></code></pre></div>
 <ul>
 <li>Deploy to production (with confirmation prompt):</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-56-1"><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a>rkd instance deploy --env prod
+<div class="language-text highlight"><pre><span></span><code><span id="__span-58-1"><a id="__codelineno-58-1" name="__codelineno-58-1" href="#__codelineno-58-1"></a>rkd instance deploy --env prod
 </span></code></pre></div>
 <ul>
 <li>Deploy to production skipping the confirmation:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-57-1"><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a>rkd instance deploy --env prod --yes
+<div class="language-text highlight"><pre><span></span><code><span id="__span-59-1"><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a>rkd instance deploy --env prod --yes
 </span></code></pre></div>
 <ul>
 <li>Run the pre-flight without deploying (dry run):</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-58-1"><a id="__codelineno-58-1" name="__codelineno-58-1" href="#__codelineno-58-1"></a>rkd instance deploy --env prod --dry-run
+<div class="language-text highlight"><pre><span></span><code><span id="__span-60-1"><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a>rkd instance deploy --env prod --dry-run
 </span></code></pre></div>
 <blockquote>
 <p><strong>Confirmations.</strong> <code>Deploy &lt;env&gt; to &lt;host&gt;?</code> defaults to no, <code>prod</code> adds a warning, and an
@@ -2568,7 +2599,7 @@ environment configured to be seeded asks again — on <code>prod</code> you have
 <ul>
 <li>Show status of all configured deployment targets:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-59-1"><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a>rkd instance status
+<div class="language-text highlight"><pre><span></span><code><span id="__span-61-1"><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a>rkd instance status
 </span></code></pre></div>
 <p><img alt="rkd instance status" src="../img/term-instance-status.svg" /></p>
 <h3 id="importing-a-database-into-an-environment">Importing a database into an environment</h3>
@@ -2576,9 +2607,9 @@ environment configured to be seeded asks again — on <code>prod</code> you have
 <p><strong>New in 3.18.</strong> <code>rkd instance import-db</code> replaces the database and filestore of a deployed
 environment, either with those of another environment on the same server or with a file you have.</p>
 </blockquote>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-60-1"><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a>rkd instance import-db --env stage --from-env prod    # copy prod onto stage
-</span><span id="__span-60-2"><a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a>rkd instance import-db --env prod --file backup.zip   # restore a file onto prod
-</span><span id="__span-60-3"><a id="__codelineno-60-3" name="__codelineno-60-3" href="#__codelineno-60-3"></a>rkd instance import-db --env stage --file dump.sql --dry-run
+<div class="language-text highlight"><pre><span></span><code><span id="__span-62-1"><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a>rkd instance import-db --env stage --from-env prod    # copy prod onto stage
+</span><span id="__span-62-2"><a id="__codelineno-62-2" name="__codelineno-62-2" href="#__codelineno-62-2"></a>rkd instance import-db --env prod --file backup.zip   # restore a file onto prod
+</span><span id="__span-62-3"><a id="__codelineno-62-3" name="__codelineno-62-3" href="#__codelineno-62-3"></a>rkd instance import-db --env stage --file dump.sql --dry-run
 </span></code></pre></div>
 <table>
 <thead>
@@ -2655,6 +2686,10 @@ pass, one SSH session. Every one of them blocks; there are no warnings. <strong>
 <tr>
 <td><code>database identifiers</code></td>
 <td>A <code>db_user</code> or <code>db_name</code> PostgreSQL would not accept</td>
+</tr>
+<tr>
+<td><code>remote path syntax</code></td>
+<td><em>(3.21)</em> A <code>remote_path</code> that is not usable inside a remote command: it has to be absolute, below <code>/</code>, and made of letters, digits and <code>. _ - / @ + :</code> — no spaces. The wizard and the GUI refuse it too, before writing anything</td>
 </tr>
 <tr>
 <td><code>same host</code></td>
@@ -2752,8 +2787,8 @@ that already exists gets <em>different</em> data — refreshing staging from pro
 <p><strong>New in 3.12.</strong> The Odoo container only exposes its port. Something has to answer on 80 and 443
 and obtain the certificate, and that is Traefik.</p>
 </blockquote>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-61-1"><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a>rkd instance traefik --env prod
-</span><span id="__span-61-2"><a id="__codelineno-61-2" name="__codelineno-61-2" href="#__codelineno-61-2"></a>rkd instance traefik --env stage --traefik-dir /opt/traefik --email ops@example.com
+<div class="language-text highlight"><pre><span></span><code><span id="__span-63-1"><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a>rkd instance traefik --env prod
+</span><span id="__span-63-2"><a id="__codelineno-63-2" name="__codelineno-63-2" href="#__codelineno-63-2"></a>rkd instance traefik --env stage --traefik-dir /opt/traefik --email ops@example.com
 </span></code></pre></div>
 <p>It installs Traefik on that environment's server — once per host — with the same configuration <code>rkd
 traefik</code> renders locally, reading <code>host</code>, <code>user</code> and the Let's Encrypt address from
@@ -2776,7 +2811,7 @@ nothing answers it names <code>rkd instance traefik --env &lt;env&gt;</code> as 
 <ul>
 <li>Start the GUI on the default port (8070):</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-62-1"><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a>rkd gui
+<div class="language-text highlight"><pre><span></span><code><span id="__span-64-1"><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a>rkd gui
 </span></code></pre></div>
 <blockquote>
 <p><strong>Since 3.4, read the URL it prints.</strong> Every run generates a session token and the GUI does not
@@ -2794,17 +2829,17 @@ a free port, and exits with an error.</p>
 <ul>
 <li>Start the GUI on a custom port:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-63-1"><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a>rkd gui --port 9090
+<div class="language-text highlight"><pre><span></span><code><span id="__span-65-1"><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>rkd gui --port 9090
 </span></code></pre></div>
 <ul>
 <li>Start the GUI and open the browser automatically:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-64-1"><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a>rkd gui --open
+<div class="language-text highlight"><pre><span></span><code><span id="__span-66-1"><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a>rkd gui --open
 </span></code></pre></div>
 <ul>
 <li>Start the GUI for a project in a specific directory:</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-65-1"><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>rkd gui --cwd /path/to/project
+<div class="language-text highlight"><pre><span></span><code><span id="__span-67-1"><a id="__codelineno-67-1" name="__codelineno-67-1" href="#__codelineno-67-1"></a>rkd gui --cwd /path/to/project
 </span></code></pre></div>
 <blockquote>
 <p>The GUI is available at <code>http://localhost:8070</code> by default — <strong>on the tokenised URL it prints</strong>.
