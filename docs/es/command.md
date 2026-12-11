@@ -373,7 +373,9 @@ rkd launch
 
 Un cohete sube por un campo de estrellas en la pantalla alternativa de la terminal —como `vim` o
 `less`, así que tu scrollback queda intacto— y el vuelo termina en una de seis frases del "Zen de
-Odoo" sobre customizar con Studio.
+Odoo" sobre customizar con Studio. La animación se saltea sin TTY, con `TERM` en `dumb` o `unknown`,
+o en una terminal menor a 25×13, pero **el mensaje se imprime igual**, así que `rkd launch | cat` se
+lee. Respeta `NO_COLOR`.
 
 **Desde la 3.19 la última línea es una pista**, y lleva a un segundo comando oculto:
 
@@ -383,11 +385,9 @@ rkd snoopy
 
 Catorce segundos del encendido del Apolo 13, dibujados en braille, y después por qué esos catorce
 segundos importan — el encendido que trajo a la tripulación de vuelta se cronometró a mano, con un
-reloj pulsera. Igual que `launch`, la animación se saltea sin TTY, en una terminal menor a 40×17, con
-`TERM` en `dumb` o `unknown`, o donde la terminal no pueda imprimir braille; el texto se imprime
-igual. La animación se saltea sin TTY, con `TERM` en `dumb` o `unknown`, o
-en una terminal menor a 25×13, pero **el mensaje se imprime igual**, así que `rkd launch | cat` se
-lee. Respeta `NO_COLOR`.
+reloj pulsera. Igual que `launch`, la animación se saltea sin TTY, con `TERM` en `dumb` o `unknown`,
+o donde la terminal no pueda imprimir braille — y necesita más lugar: **40×17**, contra los 25×13 de
+`launch`. El texto se imprime igual.
 
 ---
 
@@ -970,7 +970,7 @@ por debajo de `limit_memory_soft` — Odoo mata el worker en lugar de reciclarlo
 > que junta hechos del servidor y los clasifica en **bloqueantes** y **avisos**. Un bloqueante corta el
 > deploy antes de escribir nada.
 
-Los chequeos: `vps connection`, `docker`, `sudo`, `remote path`, `disk space`, `memory`,
+Los chequeos: `vps connection`, `docker`, `sudo`, `remote path`, `remote path syntax`, `disk space`, `memory`,
 `ssh key file`, `ssh agent`, `ssh agent socket`, `gitman file`, `gitman repositories`,
 `gitman dependency script`, `enterprise directory`, `enterprise repository`, `postgresql version`,
 `database identifiers`, `native host`, `seed database`, `traefik` y `public url`. Sembrar agrega dos

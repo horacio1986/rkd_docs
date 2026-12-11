@@ -84,15 +84,18 @@ Two files in the project root are worth naming on their own:
 `rkd scaffold` adds those paths to `.gitignore` — `.rkd/secrets/`, `.rkd/instance.yaml`,
 `.rkd/deploy.yaml`, `.rkd/deploy_backups/`, `.rkd/deploy.log` and, since 3.22, `.rkd/history.jsonl`.
 When a rule is missing, `rkd info` prints a **Secret rules missing** panel. It was called *Secrets at
-risk* until 3.21, and renamed because of what it actually measures: it compares the lines of your
+risk* until 3.20, and renamed because of what it actually measures: it compares the lines of your
 `.gitignore` against the rules Rocketdoo expects, so a rule you wrote differently — or one in a
 parent `.gitignore` — showed up as a risk that was not there.
 
-Those last two files know your hosts, targets and remote errors. Their credentials are redacted
-before being written, but by a heuristic: a secret in an unusual shape could still get through. Note that `.rkd/traefik.yaml` is *not* among them: it
-holds no credential, only the local proxy settings.
+`.rkd/traefik.yaml` is *not* among those rules: it holds no credential, only the local proxy
+settings.
 
-> **A pack is not sanitized to the point of being publishable.** `rkd pack` keeps the four ignored
+`.rkd/history.jsonl` and `.rkd/deploy.log` know your hosts, your targets and your remote errors.
+Their credentials are redacted before being written, but by a heuristic — a secret in an unusual
+shape could still get through.
+
+> **A pack is not sanitized to the point of being publishable.** `rkd pack` keeps the ignored
 > paths above out of the ZIP, but `odoo_pg_pass` and `config/odoo.conf` travel on purpose — the
 > shared environment does not start without them — and so does anything else under `.rkd/` that is
 > not on that list, such as `.rkd/traefik.yaml`. Send the archive to a teammate; do not publish it.

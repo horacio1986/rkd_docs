@@ -16,7 +16,7 @@ Te permitirá crear nuevos módulos o funcionalidades tanto para la edición Ent
 ### 📋 Un historial de despliegues, y un `rkd status` que lo conoce
 
 > **Nuevo en la 3.22.** Cada despliegue real —de módulos, de instancias y de importaciones de base,
-> desde la terminal o desde la GUI— queda registrado en `.rkd/history.jsonl`, fallas y cancelaciones
+> desde la terminal o desde la GUI— queda registrado en `.rkd/history.jsonl`, fallas
 > incluidas.
 
 ~~~

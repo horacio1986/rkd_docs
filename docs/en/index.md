@@ -16,7 +16,7 @@ It allows you to create new modules or features for both the Enterprise and Comm
 ### 📋 A deploy history, and a `rkd status` that knows about it
 
 > **New in 3.22.** Every real deploy — modules, instances and database imports, from the terminal or
-> the GUI — is recorded in `.rkd/history.jsonl`, failures and cancellations included.
+> the GUI — is recorded in `.rkd/history.jsonl`, failures included.
 
 ~~~
 rkd deploy history              # the last 20, newest first

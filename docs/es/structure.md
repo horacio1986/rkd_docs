@@ -84,17 +84,19 @@ Hay dos archivos en la raíz del proyecto que vale nombrar aparte:
 `rkd scaffold` agrega esas rutas al `.gitignore` —`.rkd/secrets/`, `.rkd/instance.yaml`,
 `.rkd/deploy.yaml`, `.rkd/deploy_backups/`, `.rkd/deploy.log` y, desde la 3.22,
 `.rkd/history.jsonl`—. Cuando falta una regla, `rkd info` imprime un panel **Secret rules missing**.
-Hasta la 3.21 se llamaba *Secrets at risk*, y se renombró por lo que realmente mide: compara las
+Hasta la 3.20 se llamaba *Secrets at risk*, y se renombró por lo que realmente mide: compara las
 líneas de tu `.gitignore` contra las reglas que Rocketdoo espera, así que una regla que vos
 escribiste distinto —o una que está en un `.gitignore` padre— aparecía como un riesgo que no existía.
 
-Esos dos últimos archivos conocen tus hosts, tus destinos y los errores remotos. Sus credenciales se
-redactan antes de escribirse, pero por una heurística: un secreto con una forma inusual podría
-colarse igual. Ojo que `.rkd/traefik.yaml` *no* está entre ellas: no
-guarda ninguna credencial, sólo la configuración del proxy local.
+Ojo que `.rkd/traefik.yaml` *no* está entre esas reglas: no guarda ninguna credencial, sólo la
+configuración del proxy local.
+
+`.rkd/history.jsonl` y `.rkd/deploy.log` conocen tus hosts, tus destinos y los errores remotos. Sus
+credenciales se redactan antes de escribirse, pero por una heurística: un secreto con una forma
+inusual podría colarse igual.
 
 > **Un pack no queda saneado al punto de poder publicarse.** `rkd pack` mantiene afuera del ZIP las
-> cuatro rutas ignoradas de arriba, pero `odoo_pg_pass` y `config/odoo.conf` viajan a propósito —sin
+> rutas ignoradas de arriba, pero `odoo_pg_pass` y `config/odoo.conf` viajan a propósito —sin
 > ellos el entorno compartido no arranca— y también viaja cualquier otra cosa bajo `.rkd/` que no
 > esté en esa lista, como `.rkd/traefik.yaml`. Mandale el archivo a un compañero; no lo publiques.
 > En [Qué nunca entra al ZIP](command.md#que-nunca-entra-al-zip) está la lista exacta.

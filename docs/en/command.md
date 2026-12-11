@@ -371,7 +371,9 @@ rkd launch
 
 A rocket climbs a field of stars on the terminal's alternate screen — like `vim` or `less`, so your
 scrollback is left alone — and the flight ends on one of six lines of the "Zen of Odoo" about
-customizing with Studio. The six lines are in Spanish, whatever your locale.
+customizing with Studio. The six lines are in Spanish, whatever your locale. The animation is skipped
+without a TTY, with `TERM` set to `dumb` or `unknown`, or on a terminal smaller than 25×13, but **the
+message is printed anyway**, so `rkd launch | cat` still reads. It respects `NO_COLOR`.
 
 **Since 3.19 the last line is a hint**, and it leads to a second hidden command:
 
@@ -381,10 +383,9 @@ rkd snoopy
 
 Fourteen seconds of the Apollo 13 burn, drawn in braille, followed by why those fourteen seconds
 matter — the burn that brought the crew home was timed by hand on a wristwatch. Like `launch`, the
-animation is skipped without a TTY, on a terminal smaller than 40×17, with `TERM` set to `dumb` or
-`unknown`, or where the terminal cannot print braille; the text is printed either way. The animation is skipped without a TTY, with `TERM` set to `dumb` or
-`unknown`, or on a terminal smaller than 25×13, but **the message is printed anyway**, so
-`rkd launch | cat` still reads. It respects `NO_COLOR`.
+animation is skipped without a TTY, with `TERM` set to `dumb` or `unknown`, or where the terminal
+cannot print braille — and it needs more room: **40×17**, against `launch`'s 25×13. The text is
+printed either way.
 
 ---
 
@@ -962,7 +963,7 @@ Two mistakes are refused rather than deployed: a negative number, and a `limit_m
 > facts about the server and sorts them into **blockers** and **warnings**. A blocker stops the
 > deploy before anything is written.
 
-The checks: `vps connection`, `docker`, `sudo`, `remote path`, `disk space`, `memory`,
+The checks: `vps connection`, `docker`, `sudo`, `remote path`, `remote path syntax`, `disk space`, `memory`,
 `ssh key file`, `ssh agent`, `ssh agent socket`, `gitman file`, `gitman repositories`,
 `gitman dependency script`, `enterprise directory`, `enterprise repository`, `postgresql version`,
 `database identifiers`, `native host`, `seed database`, `traefik` and `public url`. Seeding adds two

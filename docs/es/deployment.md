@@ -36,7 +36,7 @@ framework por defecto buscara los modulos en dicho directorio.
 
 ## Comandos para los Despliegues:
 
-Cinco de los seis subcomandos existen también como alias de nivel raíz, que es lo que lista `rkd --help`:
+Cinco de los siete subcomandos existen también como alias de nivel raíz, que es lo que lista `rkd --help`:
 
 | Subcomando | Alias | Qué hace |
 |---|---|---|
@@ -127,7 +127,9 @@ rkd deploy validate
 
 > **Reescrito en la 3.21.** Las validaciones, el backup y el rollback se leían del lugar equivocado
 > del `deploy.yaml`: `rkd deploy init` las escribe en el nivel superior, y el deployer las buscaba
-> adentro del target. **Las validaciones no corrían nunca**, y el rollback no tenía qué restaurar.
+> adentro del target. **Las validaciones no corrían nunca** — y el rollback era peor que inútil: el
+> backup copiaba los módulos desde tu fuente local, así que revertir volvía a subir el mismísimo
+> código que acababa de fallar.
 
 Una corrida pasa ahora por seis pasos, en este orden:
 
@@ -140,8 +142,9 @@ Deploying modules...
 Executing post-deploy actions...
 ~~~
 
-Que falle cualquiera de los primeros cuatro corta el despliegue antes de escribir nada en el
-servidor. Que falle mientras despliega dispara el rollback. Que fallen las acciones post-deploy se
+Que falle cualquiera de los primeros tres corta el despliegue sin tocar el servidor; el backup es
+el primer paso que escribe ahí, y lo único que escribe es la copia que está tomando. Que falle
+mientras despliega dispara el rollback. Que fallen las acciones post-deploy se
 informa como aviso — los módulos ya están puestos, así que el despliegue cuenta como `partial` y no
 como fallido.
 
@@ -157,12 +160,14 @@ como fallido.
 > home del usuario SSH, no de tu proyecto.
 
 Antes de copiar nada, el deployer copia cada módulo que va a reemplazar a
-`<backup.path>/<ruta remota de addons>/<timestamp>/`, conservando los `keep_last` más nuevos (3 por
-defecto). Odoo.sh no tiene paso de backup: ahí el rollback revierte el commit que empujó este
+`<backup.path>/<clave>/<timestamp>/`, donde `<clave>` es la ruta remota de addons con sus barras
+convertidas en guiones bajos — `/mnt/extra-addons` queda como `mnt_extra-addons`. Conserva los
+`keep_last` más nuevos (3 por defecto). Odoo.sh no tiene paso de backup: ahí el rollback revierte el commit que empujó este
 deployer.
 
 Hay tres errores de configuración que ahora se rechazan antes de conectarse: una ruta de addons que
-no sea absoluta, un `backup.path` que empiece con `~`, y un `keep_last` que no sea un entero.
+no sea absoluta, un `backup.path` que empiece con `~`, y un `keep_last` que no sea un entero. Los dos
+últimos sólo se chequean con el backup habilitado, así que `--skip-backup` también los saltea.
 
 > **El rollback restaura lo que el backup tenga.** Si el despliegue falla, cada módulo de esa corrida
 > se saca del destino y se vuelve a poner la copia guardada; Odoo se reinicia sólo si tu
@@ -190,8 +195,9 @@ rkd deploy history -t production   # un destino o entorno
 
 ![rkd deploy history](../img/term-deploy-history.svg)
 
-Una simulación no registra nada. Un despliegue que falló, o que cancelaste, también queda
-registrado — justamente de eso se trata. Cada línea lleva el destino, el host, el resultado, cuándo
+Una simulación no registra nada, y responder *no* a la confirmación tampoco: eso vuelve antes de
+que el despliegue arranque. Un despliegue que falló sí queda registrado, y también uno que
+interrumpís con `Ctrl-C` una vez en marcha: justamente de eso se trata. Cada línea lleva el destino, el host, el resultado, cuándo
 corrió y cuánto tardó, el commit de git, y para un despliegue de módulos los módulos que llevó.
 
 `.rkd/deploy.log` corre la misma suerte: la sección `logging` del `deploy.yaml` existía desde antes
