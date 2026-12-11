@@ -71,6 +71,8 @@ De todos modos, no te preocupes, ya que normalmente no será necesario modificar
 | `.rkd/deploy.yaml` | Los destinos a los que `rkd deploy` empuja módulos (`vps` u `odoo-sh`). |
 | `.rkd/traefik.yaml` | La configuración del proxy inverso local que escribe `rkd traefik on`. |
 | `.rkd/secrets/` | Credenciales generadas — **nunca compartas este directorio.** |
+| `.rkd/history.jsonl` | Una línea por despliegue, despliegue de instancia e importación de base (3.22) — se lee con [`rkd deploy history`](deployment.md). |
+| `.rkd/deploy.log` | La salida de esas corridas. La sección `logging` del `deploy.yaml` existía desde antes, pero hasta la 3.22 no había nada que escribiera este archivo. |
 
 Hay dos archivos en la raíz del proyecto que vale nombrar aparte:
 
@@ -79,9 +81,16 @@ Hay dos archivos en la raíz del proyecto que vale nombrar aparte:
 | `requirements.txt` | Los paquetes Python que necesitan tus propios módulos (3.16). Es opcional, y se instala en todos los lugares donde Rocketdoo construye Odoo — en local y en el VPS. Ver [Dependencias del proyecto](command.md#dependencias-del-proyecto-requirementstxt). |
 | `gitman.yaml` | Los repositorios Odoo externos que el proyecto trae. Ver [Repos de terceros](command.md#repos-de-terceros-rkd-gitman). |
 
-`rkd scaffold` agrega cinco de esas rutas al `.gitignore` —`.rkd/secrets/`, `.rkd/instance.yaml`,
-`.rkd/deploy.yaml`, `.rkd/deploy_backups/` y `.rkd/deploy.log`— y `rkd info` imprime un panel
-**Secrets at risk** cuando falta esa cobertura. Ojo que `.rkd/traefik.yaml` *no* está entre ellas: no
+`rkd scaffold` agrega esas rutas al `.gitignore` —`.rkd/secrets/`, `.rkd/instance.yaml`,
+`.rkd/deploy.yaml`, `.rkd/deploy_backups/`, `.rkd/deploy.log` y, desde la 3.22,
+`.rkd/history.jsonl`—. Cuando falta una regla, `rkd info` imprime un panel **Secret rules missing**.
+Hasta la 3.21 se llamaba *Secrets at risk*, y se renombró por lo que realmente mide: compara las
+líneas de tu `.gitignore` contra las reglas que Rocketdoo espera, así que una regla que vos
+escribiste distinto —o una que está en un `.gitignore` padre— aparecía como un riesgo que no existía.
+
+Esos dos últimos archivos conocen tus hosts, tus destinos y los errores remotos. Sus credenciales se
+redactan antes de escribirse, pero por una heurística: un secreto con una forma inusual podría
+colarse igual. Ojo que `.rkd/traefik.yaml` *no* está entre ellas: no
 guarda ninguna credencial, sólo la configuración del proxy local.
 
 > **Un pack no queda saneado al punto de poder publicarse.** `rkd pack` mantiene afuera del ZIP las

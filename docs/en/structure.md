@@ -71,6 +71,8 @@ However, do not worry, as you typically will not need to modify this file manual
 | `.rkd/deploy.yaml` | The targets `rkd deploy` pushes modules to (`vps` or `odoo-sh`). |
 | `.rkd/traefik.yaml` | The local reverse proxy configuration written by `rkd traefik on`. |
 | `.rkd/secrets/` | Generated credentials — **never share this directory.** |
+| `.rkd/history.jsonl` | One line per deploy, instance deploy and database import (3.22) — read it with [`rkd deploy history`](deployment.md). |
+| `.rkd/deploy.log` | The output of those runs. The `logging` section of `deploy.yaml` existed before, but nothing wrote this file until 3.22. |
 
 Two files in the project root are worth naming on their own:
 
@@ -79,9 +81,15 @@ Two files in the project root are worth naming on their own:
 | `requirements.txt` | The Python packages your own modules need (3.16). Optional, and installed wherever Rocketdoo builds Odoo — locally and on the VPS. See [Project dependencies](command.md#project-dependencies-requirementstxt). |
 | `gitman.yaml` | The external Odoo repositories the project pulls in. See [Third-party repos](command.md#third-party-repos-rkd-gitman). |
 
-`rkd scaffold` adds five of those paths to `.gitignore` — `.rkd/secrets/`, `.rkd/instance.yaml`,
-`.rkd/deploy.yaml`, `.rkd/deploy_backups/` and `.rkd/deploy.log` — and `rkd info` prints a **Secrets
-at risk** panel when that coverage is missing. Note that `.rkd/traefik.yaml` is *not* among them: it
+`rkd scaffold` adds those paths to `.gitignore` — `.rkd/secrets/`, `.rkd/instance.yaml`,
+`.rkd/deploy.yaml`, `.rkd/deploy_backups/`, `.rkd/deploy.log` and, since 3.22, `.rkd/history.jsonl`.
+When a rule is missing, `rkd info` prints a **Secret rules missing** panel. It was called *Secrets at
+risk* until 3.21, and renamed because of what it actually measures: it compares the lines of your
+`.gitignore` against the rules Rocketdoo expects, so a rule you wrote differently — or one in a
+parent `.gitignore` — showed up as a risk that was not there.
+
+Those last two files know your hosts, targets and remote errors. Their credentials are redacted
+before being written, but by a heuristic: a secret in an unusual shape could still get through. Note that `.rkd/traefik.yaml` is *not* among them: it
 holds no credential, only the local proxy settings.
 
 > **A pack is not sanitized to the point of being publishable.** `rkd pack` keeps the four ignored

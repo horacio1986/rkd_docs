@@ -28,5 +28,16 @@ If it involves a deployment, say whether the environment is `docker` or `native`
 
 ---
 
+## Support the project
+
+Rocketdoo is free and maintained in the open. If it saves you time and you want to give something
+back, you can buy the developers a coffee:
+
+<a href="https://cafecito.app/horacio1986" target="_blank"><img src="https://cdn.cafecito.app/imgs/buttons/button_6.svg" alt="Invitame un café en cafecito.app" /></a>
+
+It is entirely optional, and nothing in Rocketdoo depends on it.
+
+---
+
 For anything that is not support — commercial questions, or the company itself — there is
 <a href="https://hdmsoft.com.ar/contacto/" target="_blank">hdmsoft.com.ar/contacto</a>.

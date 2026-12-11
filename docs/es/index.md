@@ -1,6 +1,6 @@
 # ¡Bienvenido a RKD como ROCKETDOO!
 
-> **Versión 3.18** de ROCKETDOO — refrescá un entorno desplegado desde otro o desde un backup con `rkd instance import-db` — además del `requirements.txt` de tu proyecto instalado en todos los lugares donde se construye Odoo, un Gitman que llega a Odoo, un proxy inverso que responde, los parámetros de rendimiento por entorno y Odoo 20.
+> **Versión 3.22** de ROCKETDOO — un historial de despliegues que podés leer, un `rkd status` que compara lo declarado contra lo que hay, y un despliegue que por fin valida, respalda y revierte de verdad — además de importar una base a un entorno desplegado, el `requirements.txt` del proyecto, un Gitman que llega a Odoo y Odoo 20.
 
 ![rocketdoo-welcome](../img/rkd-v3.png)
 
@@ -10,6 +10,68 @@ Rocketdoo es un framework desarrollado en Python que tiene como objetivo proporc
 
 Con Rocketdoo podrás desplegar, en simples pasos, uno o varios entornos para desarrollar en Odoo, en todas sus ediciones y versiones.  
 Te permitirá crear nuevos módulos o funcionalidades tanto para la edición Enterprise como para la edición Community.
+
+## Novedades de la 3.19 a la 3.22
+
+### 📋 Un historial de despliegues, y un `rkd status` que lo conoce
+
+> **Nuevo en la 3.22.** Cada despliegue real —de módulos, de instancias y de importaciones de base,
+> desde la terminal o desde la GUI— queda registrado en `.rkd/history.jsonl`, fallas y cancelaciones
+> incluidas.
+
+~~~
+rkd deploy history              # los últimos 20, lo más reciente primero
+rkd deploy history -t prod      # un destino o entorno
+~~~
+
+![rkd deploy history](../img/term-deploy-history.svg)
+
+`rkd status` creció con eso: además del `docker compose ps` que siempre imprimió, ahora muestra lo
+que tu `docker-compose.yaml` **declara** contra lo que está corriendo, y el último resultado de cada
+destino del `deploy.yaml` y cada entorno del `instance.yaml`. Un destino que nunca se desplegó lo
+dice.
+
+>>> [Qué se registra, y el log que por fin se escribe](deployment.md)
+
+### 🛟 Un despliegue que valida, respalda y revierte — de verdad
+
+> **Arreglado en la 3.21.** `rkd deploy init` escribe `validations` y `backup` en el nivel superior
+> del `deploy.yaml`, y el deployer las leía de adentro del target. **Las validaciones no corrían
+> nunca**, y el rollback no tenía qué restaurar.
+
+Ahora una corrida valida la configuración y los módulos antes de abrir SSH, respalda **en el
+servidor** los módulos que va a reemplazar, y si el despliegue falla los vuelve a poner.
+`--skip-validation` es un interruptor real en vez de un no-op — lo que también significa que **un
+despliegue que antes pasaba ahora puede frenar** por un XML roto que antes se llevaba a producción.
+
+De paso: un `prod.env` adentro de un módulo ya no viaja al servidor, y tus `exclude_patterns` se
+suman a los de fábrica en vez de reemplazarlos.
+
+### 🧪 Odoo también neutraliza staging
+
+> **Desde la 3.20.** En una siembra o una importación hacia `stage`, desde Odoo 16, el deploy corre
+> además el `odoo neutralize` del propio Odoo después de los statements de Rocketdoo — el
+> `neutralize.sql` de cada módulo instalado y la marca que muestra la base como neutralizada. Hacia
+> producción no corre nunca.
+
+Si ese paso falla, la base se dropea y el restore falla, así que una operación que antes terminaba en
+verde ahora puede frenar. Odoo 15 no tiene ese comando y lo avisa en vez de correrlo.
+
+### 🌐 `/websocket` vuelve a andar por el dominio de Traefik
+
+> **Arreglado en la 3.21.** Habilitar Traefik lee `workers` de `config/odoo.conf`. Sin workers deja
+> de escribir el router de longpolling, así que `/websocket` cae en el 8069 donde lo sirve un Odoo en
+> modo threaded — y Discuss deja de romperse por el dominio.
+
+El override se escribe una sola vez, así que cambiar `workers` después significa `rkd traefik off` y
+`on` de nuevo.
+
+### 🐶 Catorce segundos
+
+`rkd launch` ahora termina en una pista, y la pista lleva a algún lado: `rkd snoopy`, el encendido
+del Apolo 13 dibujado en braille, cronometrado a los catorce segundos que realmente duró.
+
+---
 
 ## Novedades en la versión 3.18
 

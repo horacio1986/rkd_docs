@@ -28,5 +28,16 @@ es algo de un despliegue, aclará si el entorno es `docker` o `native`.
 
 ---
 
+## Colaborar con el proyecto
+
+Rocketdoo es libre y se mantiene a la vista de todos. Si te ahorra tiempo y querés devolver algo,
+podés invitarles un café a los desarrolladores:
+
+<a href="https://cafecito.app/horacio1986" target="_blank"><img src="https://cdn.cafecito.app/imgs/buttons/button_6.svg" alt="Invitame un café en cafecito.app" /></a>
+
+Es completamente opcional, y nada de Rocketdoo depende de eso.
+
+---
+
 Para lo que no es soporte —consultas comerciales, o la empresa en sí— está
 <a href="https://hdmsoft.com.ar/contacto/" target="_blank">hdmsoft.com.ar/contacto</a>.

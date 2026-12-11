@@ -39,6 +39,7 @@ Five of the six subcommands also exist as a top-level alias, which is what `rkd 
 | `rkd deploy list-modules [-p PATH] [-a/--all]` | `rkd deploy-list` | List the modules found under `addons/` |
 | `rkd deploy validate [-p PATH]` | `rkd deploy-validate` | Validate the modules before sending them |
 | `rkd deploy run -t NAME [-m MOD]… [--dry-run] [--skip-backup] [--skip-validation] [-y/--yes]` | `rkd deploy-run` | Deploy to a target |
+| `rkd deploy history [-n N] [-t NAME]` | — | Show what has been deployed, newest first |
 
 Note the alias of `list-modules` is `deploy-list`, not `deploy-list-modules`.
 
@@ -112,6 +113,79 @@ rkd deploy validate
 > that reported success anyway, the second showing an empty *Validation errors* card for every
 > project. Both now go through the same entry point as the CLI. On 3.14.2 and earlier, deploy from the
 > terminal.
+
+### What a deploy does now, step by step
+
+> **Rewritten in 3.21.** Validations, backup and rollback used to be read from the wrong place in
+> `deploy.yaml`: `rkd deploy init` writes them at the top level, and the deployer looked for them
+> inside the target. **The validations never ran**, and the rollback had nothing to restore.
+
+A run now goes through six steps, in this order:
+
+~~~
+Validating configuration...
+Validating modules...
+Checking connectivity...
+Creating backup...
+Deploying modules...
+Executing post-deploy actions...
+~~~
+
+A failure in any of the first four stops the deploy before anything is written to the server. A
+failure while deploying triggers the rollback. A failure in the post-deploy actions is reported as a
+warning — the modules are already there, so the deploy counts as `partial` rather than failed.
+
+> **The validations run for real now, so a deploy that used to pass can stop.** A broken XML or a
+> bad manifest is caught before SSH is opened, where before it travelled to the server. If you need
+> the old behaviour for one run, `--skip-validation` turns them off — it is a real switch now, not a
+> no-op.
+
+### The backup lives on the server
+
+> **Changed in 3.21.** `backup.path` in `deploy.yaml` used to describe a directory on your machine;
+> nothing writes there any more. It now names a directory **on the VPS**, and a relative path hangs
+> off the SSH user's home — not off your project.
+
+Before copying anything, the deployer copies each module it is about to replace into
+`<backup.path>/<remote addons path>/<timestamp>/`, keeping the newest `keep_last` (3 by default).
+Odoo.sh has no backup step: there, the rollback reverts the commit this deployer pushed.
+
+Three configuration mistakes are now refused before connecting: an addons path that is not absolute,
+a `backup.path` starting with `~`, and a `keep_last` that is not an integer.
+
+> **Rollback restores what the backup holds.** If deploying fails, each module of that run is removed
+> from the destination and the backed-up copy is put back; Odoo is restarted only if your
+> `post_deploy` asks for it. With `--skip-backup` there is nothing to restore, and the deploy says
+> so rather than pretending it rolled back. The old copies in your local `.rkd/deploy_backups/` are
+> leftovers now and can be deleted.
+
+> **Module `*.env` files no longer travel (3.21).** The packager excluded `.env` by exact name, so a
+> `prod.env` inside a module reached the VPS or the Odoo.sh repository. Any `*.env` is excluded now;
+> `*.env.example` still travels. Also, declaring `modules.exclude_patterns` in `deploy.yaml` used to
+> **replace** the built-in exclusions (`.git`, `__pycache__`, `tests`…) — now yours are added to
+> them.
+
+### What has been deployed
+
+> **New in 3.22.** Every real deploy — modules, instances and database imports, from the CLI or the
+> GUI — appends a line to `.rkd/history.jsonl`, and `rkd deploy history` reads it back.
+
+~~~
+rkd deploy history                 # the last 20, newest first
+rkd deploy history -n 0            # all of them
+rkd deploy history -t production   # one target or environment
+~~~
+
+![rkd deploy history](../img/term-deploy-history.svg)
+
+A dry run records nothing. A deploy that failed, or that you cancelled, is recorded too — that is
+the point. Each line carries the target, the host, the outcome, when it ran and how long it took,
+the git commit, and for a module deploy the modules it carried.
+
+`.rkd/deploy.log` gets the same treatment: the `logging` section of `deploy.yaml` existed before but
+nothing read it, and now it is written for real. Both files are gitignored, both are kept out of
+`rkd pack`, and both have their credentials redacted — by a heuristic, so a secret in an unusual
+shape could still get through. Treat them as files that know your hosts.
 
 ---
 
