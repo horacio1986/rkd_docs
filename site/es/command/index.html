@@ -1988,17 +1988,17 @@ la plataforma. Es una pista.</p>
 </span></code></pre></div>
 <p>Un cohete sube por un campo de estrellas en la pantalla alternativa de la terminal —como <code>vim</code> o
 <code>less</code>, así que tu scrollback queda intacto— y el vuelo termina en una de seis frases del "Zen de
-Odoo" sobre customizar con Studio.</p>
+Odoo" sobre customizar con Studio. La animación se saltea sin TTY, con <code>TERM</code> en <code>dumb</code> o <code>unknown</code>,
+o en una terminal menor a 25×13, pero <strong>el mensaje se imprime igual</strong>, así que <code>rkd launch | cat</code> se
+lee. Respeta <code>NO_COLOR</code>.</p>
 <p><strong>Desde la 3.19 la última línea es una pista</strong>, y lleva a un segundo comando oculto:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>rkd snoopy
 </span></code></pre></div>
 <p>Catorce segundos del encendido del Apolo 13, dibujados en braille, y después por qué esos catorce
 segundos importan — el encendido que trajo a la tripulación de vuelta se cronometró a mano, con un
-reloj pulsera. Igual que <code>launch</code>, la animación se saltea sin TTY, en una terminal menor a 40×17, con
-<code>TERM</code> en <code>dumb</code> o <code>unknown</code>, o donde la terminal no pueda imprimir braille; el texto se imprime
-igual. La animación se saltea sin TTY, con <code>TERM</code> en <code>dumb</code> o <code>unknown</code>, o
-en una terminal menor a 25×13, pero <strong>el mensaje se imprime igual</strong>, así que <code>rkd launch | cat</code> se
-lee. Respeta <code>NO_COLOR</code>.</p>
+reloj pulsera. Igual que <code>launch</code>, la animación se saltea sin TTY, con <code>TERM</code> en <code>dumb</code> o <code>unknown</code>,
+o donde la terminal no pueda imprimir braille — y necesita más lugar: <strong>40×17</strong>, contra los 25×13 de
+<code>launch</code>. El texto se imprime igual.</p>
 <hr />
 <h2 id="dependencias-del-proyecto-requirementstxt">📦 Dependencias del proyecto (<code>requirements.txt</code>)</h2>
 <blockquote>
@@ -2568,7 +2568,7 @@ seguido, que es la más conservadora de las dos. Los otros dos límites no se mu
 que junta hechos del servidor y los clasifica en <strong>bloqueantes</strong> y <strong>avisos</strong>. Un bloqueante corta el
 deploy antes de escribir nada.</p>
 </blockquote>
-<p>Los chequeos: <code>vps connection</code>, <code>docker</code>, <code>sudo</code>, <code>remote path</code>, <code>disk space</code>, <code>memory</code>,
+<p>Los chequeos: <code>vps connection</code>, <code>docker</code>, <code>sudo</code>, <code>remote path</code>, <code>remote path syntax</code>, <code>disk space</code>, <code>memory</code>,
 <code>ssh key file</code>, <code>ssh agent</code>, <code>ssh agent socket</code>, <code>gitman file</code>, <code>gitman repositories</code>,
 <code>gitman dependency script</code>, <code>enterprise directory</code>, <code>enterprise repository</code>, <code>postgresql version</code>,
 <code>database identifiers</code>, <code>native host</code>, <code>seed database</code>, <code>traefik</code> y <code>public url</code>. Sembrar agrega dos

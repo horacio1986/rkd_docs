@@ -1015,7 +1015,7 @@ the reverse proxy. If there is nothing running on the server yet, you want <code
 <p>Therefore, the Odoo developer must always create or clone the module they want to work with inside this directory, since the framework will search for modules in this location by default.</p>
 <hr />
 <h2 id="deployment-commands">Deployment Commands:</h2>
-<p>Five of the six subcommands also exist as a top-level alias, which is what <code>rkd --help</code> lists:</p>
+<p>Five of the seven subcommands also exist as a top-level alias, which is what <code>rkd --help</code> lists:</p>
 <table>
 <thead>
 <tr>
@@ -1127,7 +1127,9 @@ terminal.</p>
 <blockquote>
 <p><strong>Rewritten in 3.21.</strong> Validations, backup and rollback used to be read from the wrong place in
 <code>deploy.yaml</code>: <code>rkd deploy init</code> writes them at the top level, and the deployer looked for them
-inside the target. <strong>The validations never ran</strong>, and the rollback had nothing to restore.</p>
+inside the target. <strong>The validations never ran</strong> — and the rollback was worse than useless: the
+backup copied the modules from your local source, so rolling back uploaded the very code that had
+just failed.</p>
 </blockquote>
 <p>A run now goes through six steps, in this order:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Validating configuration...
@@ -1137,8 +1139,9 @@ inside the target. <strong>The validations never ran</strong>, and the rollback 
 </span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>Deploying modules...
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Executing post-deploy actions...
 </span></code></pre></div>
-<p>A failure in any of the first four stops the deploy before anything is written to the server. A
-failure while deploying triggers the rollback. A failure in the post-deploy actions is reported as a
+<p>A failure in any of the first three stops the deploy before the server is touched at all; the
+backup is the first step that writes there, and it writes only the copy it is taking. A failure
+while deploying triggers the rollback. A failure in the post-deploy actions is reported as a
 warning — the modules are already there, so the deploy counts as <code>partial</code> rather than failed.</p>
 <blockquote>
 <p><strong>The validations run for real now, so a deploy that used to pass can stop.</strong> A broken XML or a
@@ -1153,10 +1156,13 @@ nothing writes there any more. It now names a directory <strong>on the VPS</stro
 off the SSH user's home — not off your project.</p>
 </blockquote>
 <p>Before copying anything, the deployer copies each module it is about to replace into
-<code>&lt;backup.path&gt;/&lt;remote addons path&gt;/&lt;timestamp&gt;/</code>, keeping the newest <code>keep_last</code> (3 by default).
+<code>&lt;backup.path&gt;/&lt;key&gt;/&lt;timestamp&gt;/</code>, where <code>&lt;key&gt;</code> is the remote addons path with its slashes turned
+into underscores — <code>/mnt/extra-addons</code> becomes <code>mnt_extra-addons</code>. It keeps the newest <code>keep_last</code>
+(3 by default).
 Odoo.sh has no backup step: there, the rollback reverts the commit this deployer pushed.</p>
 <p>Three configuration mistakes are now refused before connecting: an addons path that is not absolute,
-a <code>backup.path</code> starting with <code>~</code>, and a <code>keep_last</code> that is not an integer.</p>
+a <code>backup.path</code> starting with <code>~</code>, and a <code>keep_last</code> that is not an integer. The last two are only
+checked when the backup is enabled, so <code>--skip-backup</code> skips them too.</p>
 <blockquote>
 <p><strong>Rollback restores what the backup holds.</strong> If deploying fails, each module of that run is removed
 from the destination and the backed-up copy is put back; Odoo is restarted only if your
@@ -1179,8 +1185,9 @@ GUI — appends a line to <code>.rkd/history.jsonl</code>, and <code>rkd deploy 
 </span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>rkd deploy history -t production   # one target or environment
 </span></code></pre></div>
 <p><img alt="rkd deploy history" src="../img/term-deploy-history.svg" /></p>
-<p>A dry run records nothing. A deploy that failed, or that you cancelled, is recorded too — that is
-the point. Each line carries the target, the host, the outcome, when it ran and how long it took,
+<p>A dry run records nothing, and neither does answering <em>no</em> to the confirmation — that returns
+before the deploy starts. A deploy that failed is recorded, and so is one you interrupt with
+<code>Ctrl-C</code> once it is under way: that is the point. Each line carries the target, the host, the outcome, when it ran and how long it took,
 the git commit, and for a module deploy the modules it carried.</p>
 <p><code>.rkd/deploy.log</code> gets the same treatment: the <code>logging</code> section of <code>deploy.yaml</code> existed before but
 nothing read it, and now it is written for real. Both files are gitignored, both are kept out of

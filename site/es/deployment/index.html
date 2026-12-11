@@ -1023,7 +1023,7 @@ framework por defecto buscara los modulos en dicho directorio.</p>
 </blockquote>
 <hr />
 <h2 id="comandos-para-los-despliegues">Comandos para los Despliegues:</h2>
-<p>Cinco de los seis subcomandos existen también como alias de nivel raíz, que es lo que lista <code>rkd --help</code>:</p>
+<p>Cinco de los siete subcomandos existen también como alias de nivel raíz, que es lo que lista <code>rkd --help</code>:</p>
 <table>
 <thead>
 <tr>
@@ -1136,7 +1136,9 @@ anteriores, desplegá desde la terminal.</p>
 <blockquote>
 <p><strong>Reescrito en la 3.21.</strong> Las validaciones, el backup y el rollback se leían del lugar equivocado
 del <code>deploy.yaml</code>: <code>rkd deploy init</code> las escribe en el nivel superior, y el deployer las buscaba
-adentro del target. <strong>Las validaciones no corrían nunca</strong>, y el rollback no tenía qué restaurar.</p>
+adentro del target. <strong>Las validaciones no corrían nunca</strong> — y el rollback era peor que inútil: el
+backup copiaba los módulos desde tu fuente local, así que revertir volvía a subir el mismísimo
+código que acababa de fallar.</p>
 </blockquote>
 <p>Una corrida pasa ahora por seis pasos, en este orden:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Validating configuration...
@@ -1146,8 +1148,9 @@ adentro del target. <strong>Las validaciones no corrían nunca</strong>, y el ro
 </span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>Deploying modules...
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Executing post-deploy actions...
 </span></code></pre></div>
-<p>Que falle cualquiera de los primeros cuatro corta el despliegue antes de escribir nada en el
-servidor. Que falle mientras despliega dispara el rollback. Que fallen las acciones post-deploy se
+<p>Que falle cualquiera de los primeros tres corta el despliegue sin tocar el servidor; el backup es
+el primer paso que escribe ahí, y lo único que escribe es la copia que está tomando. Que falle
+mientras despliega dispara el rollback. Que fallen las acciones post-deploy se
 informa como aviso — los módulos ya están puestos, así que el despliegue cuenta como <code>partial</code> y no
 como fallido.</p>
 <blockquote>
@@ -1163,11 +1166,13 @@ ahí ya no escribe nadie. Ahora nombra un directorio <strong>en el VPS</strong>,
 home del usuario SSH, no de tu proyecto.</p>
 </blockquote>
 <p>Antes de copiar nada, el deployer copia cada módulo que va a reemplazar a
-<code>&lt;backup.path&gt;/&lt;ruta remota de addons&gt;/&lt;timestamp&gt;/</code>, conservando los <code>keep_last</code> más nuevos (3 por
-defecto). Odoo.sh no tiene paso de backup: ahí el rollback revierte el commit que empujó este
+<code>&lt;backup.path&gt;/&lt;clave&gt;/&lt;timestamp&gt;/</code>, donde <code>&lt;clave&gt;</code> es la ruta remota de addons con sus barras
+convertidas en guiones bajos — <code>/mnt/extra-addons</code> queda como <code>mnt_extra-addons</code>. Conserva los
+<code>keep_last</code> más nuevos (3 por defecto). Odoo.sh no tiene paso de backup: ahí el rollback revierte el commit que empujó este
 deployer.</p>
 <p>Hay tres errores de configuración que ahora se rechazan antes de conectarse: una ruta de addons que
-no sea absoluta, un <code>backup.path</code> que empiece con <code>~</code>, y un <code>keep_last</code> que no sea un entero.</p>
+no sea absoluta, un <code>backup.path</code> que empiece con <code>~</code>, y un <code>keep_last</code> que no sea un entero. Los dos
+últimos sólo se chequean con el backup habilitado, así que <code>--skip-backup</code> también los saltea.</p>
 <blockquote>
 <p><strong>El rollback restaura lo que el backup tenga.</strong> Si el despliegue falla, cada módulo de esa corrida
 se saca del destino y se vuelve a poner la copia guardada; Odoo se reinicia sólo si tu
@@ -1191,8 +1196,9 @@ lee de vuelta.</p>
 </span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>rkd deploy history -t production   # un destino o entorno
 </span></code></pre></div>
 <p><img alt="rkd deploy history" src="../../img/term-deploy-history.svg" /></p>
-<p>Una simulación no registra nada. Un despliegue que falló, o que cancelaste, también queda
-registrado — justamente de eso se trata. Cada línea lleva el destino, el host, el resultado, cuándo
+<p>Una simulación no registra nada, y responder <em>no</em> a la confirmación tampoco: eso vuelve antes de
+que el despliegue arranque. Un despliegue que falló sí queda registrado, y también uno que
+interrumpís con <code>Ctrl-C</code> una vez en marcha: justamente de eso se trata. Cada línea lleva el destino, el host, el resultado, cuándo
 corrió y cuánto tardó, el commit de git, y para un despliegue de módulos los módulos que llevó.</p>
 <p><code>.rkd/deploy.log</code> corre la misma suerte: la sección <code>logging</code> del <code>deploy.yaml</code> existía desde antes
 pero no la leía nadie, y ahora se escribe de verdad. Los dos archivos están gitignoreados, los dos

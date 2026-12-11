@@ -1986,16 +1986,17 @@ It is a hint.</p>
 </span></code></pre></div>
 <p>A rocket climbs a field of stars on the terminal's alternate screen — like <code>vim</code> or <code>less</code>, so your
 scrollback is left alone — and the flight ends on one of six lines of the "Zen of Odoo" about
-customizing with Studio. The six lines are in Spanish, whatever your locale.</p>
+customizing with Studio. The six lines are in Spanish, whatever your locale. The animation is skipped
+without a TTY, with <code>TERM</code> set to <code>dumb</code> or <code>unknown</code>, or on a terminal smaller than 25×13, but <strong>the
+message is printed anyway</strong>, so <code>rkd launch | cat</code> still reads. It respects <code>NO_COLOR</code>.</p>
 <p><strong>Since 3.19 the last line is a hint</strong>, and it leads to a second hidden command:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>rkd snoopy
 </span></code></pre></div>
 <p>Fourteen seconds of the Apollo 13 burn, drawn in braille, followed by why those fourteen seconds
 matter — the burn that brought the crew home was timed by hand on a wristwatch. Like <code>launch</code>, the
-animation is skipped without a TTY, on a terminal smaller than 40×17, with <code>TERM</code> set to <code>dumb</code> or
-<code>unknown</code>, or where the terminal cannot print braille; the text is printed either way. The animation is skipped without a TTY, with <code>TERM</code> set to <code>dumb</code> or
-<code>unknown</code>, or on a terminal smaller than 25×13, but <strong>the message is printed anyway</strong>, so
-<code>rkd launch | cat</code> still reads. It respects <code>NO_COLOR</code>.</p>
+animation is skipped without a TTY, with <code>TERM</code> set to <code>dumb</code> or <code>unknown</code>, or where the terminal
+cannot print braille — and it needs more room: <strong>40×17</strong>, against <code>launch</code>'s 25×13. The text is
+printed either way.</p>
 <hr />
 <h2 id="project-dependencies-requirementstxt">📦 Project dependencies (<code>requirements.txt</code>)</h2>
 <blockquote>
@@ -2560,7 +2561,7 @@ more conservative of the two. The other two limits do not move.</p>
 facts about the server and sorts them into <strong>blockers</strong> and <strong>warnings</strong>. A blocker stops the
 deploy before anything is written.</p>
 </blockquote>
-<p>The checks: <code>vps connection</code>, <code>docker</code>, <code>sudo</code>, <code>remote path</code>, <code>disk space</code>, <code>memory</code>,
+<p>The checks: <code>vps connection</code>, <code>docker</code>, <code>sudo</code>, <code>remote path</code>, <code>remote path syntax</code>, <code>disk space</code>, <code>memory</code>,
 <code>ssh key file</code>, <code>ssh agent</code>, <code>ssh agent socket</code>, <code>gitman file</code>, <code>gitman repositories</code>,
 <code>gitman dependency script</code>, <code>enterprise directory</code>, <code>enterprise repository</code>, <code>postgresql version</code>,
 <code>database identifiers</code>, <code>native host</code>, <code>seed database</code>, <code>traefik</code> and <code>public url</code>. Seeding adds two
