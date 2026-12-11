@@ -172,13 +172,21 @@ generar un entorno que no arranque.
 rkd up -d
 ~~~
 
-* Conocer el estado de tus contenedores:
+* Conocer el estado de tus contenedores y de tus últimos despliegues:
 
 ~~~
 rkd status
 ~~~
 
 ![rkd status](../img/term-status.svg)
+
+> **`rkd status` ganó dos tablas en la 3.22.** Además del `docker compose ps` crudo que siempre
+> imprimió, ahora compara lo *declarado* contra lo que *hay*: una tabla **Services** con cada
+> servicio que declara tu `docker-compose.yaml` y si está corriendo, y una tabla **Deployments** con
+> el último resultado registrado de cada target de `.rkd/deploy.yaml` y cada entorno de
+> `.rkd/instance.yaml`. Un destino que nunca se desplegó lo dice. Sin Docker instalado, el comando
+> ahora lo avisa por stderr e igual imprime la tabla de despliegues, en vez de frenar en la primera
+> línea.
 
 * Detener todos los contenedores:
 
@@ -365,9 +373,21 @@ rkd launch
 
 Un cohete sube por un campo de estrellas en la pantalla alternativa de la terminal —como `vim` o
 `less`, así que tu scrollback queda intacto— y el vuelo termina en una de seis frases del "Zen de
-Odoo" sobre customizar con Studio. La animación se saltea sin TTY, con `TERM` en `dumb` o `unknown`, o
-en una terminal menor a 25×13, pero **el mensaje se imprime igual**, así que `rkd launch | cat` se
+Odoo" sobre customizar con Studio. La animación se saltea sin TTY, con `TERM` en `dumb` o `unknown`,
+o en una terminal menor a 25×13, pero **el mensaje se imprime igual**, así que `rkd launch | cat` se
 lee. Respeta `NO_COLOR`.
+
+**Desde la 3.19 la última línea es una pista**, y lleva a un segundo comando oculto:
+
+~~~
+rkd snoopy
+~~~
+
+Catorce segundos del encendido del Apolo 13, dibujados en braille, y después por qué esos catorce
+segundos importan — el encendido que trajo a la tripulación de vuelta se cronometró a mano, con un
+reloj pulsera. Igual que `launch`, la animación se saltea sin TTY, con `TERM` en `dumb` o `unknown`,
+o donde la terminal no pueda imprimir braille — y necesita más lugar: **40×17**, contra los 25×13 de
+`launch`. El texto se imprime igual.
 
 ---
 
@@ -759,13 +779,20 @@ rkd traefik guide
 >
 > Una instancia desplegada no necesita nada: su compose se regenera en cada `rkd instance deploy`.
 
-> **Con `workers` comentado, `/websocket` responde 502 por el dominio.** El scaffold deja
-> `; workers = 4` comentado en `config/odoo.conf`, y con `workers = 0` Odoo escucha sólo en el 8069,
-> así que el router de longpolling no tiene a qué llegar. Discuss y el chatter se rompen por el
-> dominio de Traefik mientras funcionan por `localhost:8069`. Se arregla descomentando `workers`.
-> Esto es el `odoo.conf` de tu proyecto local, así que pega en los dos modos; una **instancia
-> desplegada** no se ve afectada, porque `rkd instance` escribe al menos un worker en el conf que
-> genera.
+> **Arreglado en la 3.21: `/websocket` ya no responde 502 sin workers.** Habilitar Traefik ahora lee
+> `workers` de `config/odoo.conf`. Sin workers —el scaffold deja `; workers = 4` comentado— no
+> escribe el router de longpolling, así que `/websocket` y `/longpolling` caen en el 8069, que es
+> donde los sirve un Odoo en modo threaded. Discuss y el chatter vuelven a funcionar por el dominio.
+> Te lo avisa cuando lo hace:
+>
+> ~~~
+> No workers in config/odoo.conf: /websocket and /longpolling go to 8069.
+> After enabling workers, run rkd traefik off and on again.
+> ~~~
+>
+> El override se escribe una sola vez, así que **cambiar `workers` después significa `rkd traefik
+> off` y `on` de nuevo**, en cualquiera de las dos direcciones. Lo mismo para un proyecto cuyo
+> directorio tenga un punto en el nombre, que antes hacía que Traefik descartara el router entero.
 
 > **`off` sólo borra el override.** Tu `docker-compose.yaml` no se toca nunca, así que reconfigurar es
 > `rkd traefik off` y después `on` de nuevo. Cuando existe `.rkd/instance.yaml`, `rkd traefik status`
@@ -847,6 +874,15 @@ los assets web compilados**, que Odoo regenera en el primer request. Cuando el e
 **Sólo staging** apaga además las acciones programadas, los servidores de correo, fetchmail y los
 proveedores de pago, y borra el código de suscripción de Enterprise — hacerle eso a producción
 apagaría los crons de la instancia que estás lanzando, y regalaría su suscripción.
+
+> **Hacia staging, Odoo también neutraliza la base (3.20).** Desde Odoo 16 el deploy corre además el
+> `odoo neutralize` del propio Odoo, después de los statements de Rocketdoo: el `neutralize.sql` de
+> cada módulo instalado, más la marca que hace que Odoo muestre la base como neutralizada. Hacia
+> producción no corre. Odoo 15 no tiene ese comando, y una serie que Rocketdoo no pueda leer se trata
+> igual — el deploy lo avisa y se aplica sólo la lista de Rocketdoo. **Si ese paso falla, la base se
+> dropea y el restore falla**, así que una siembra o una importación hacia staging que antes
+> terminaba en verde ahora puede frenar; revisá que `odoo_version` en `.rkd/instance.yaml` esté
+> bien.
 
 La contraseña del admin de una base sembrada no se reemplaza —sus usuarios conservan las suyas— y el
 panel final lo dice, en vez de prometer una contraseña nueva.
@@ -934,7 +970,7 @@ por debajo de `limit_memory_soft` — Odoo mata el worker en lugar de reciclarlo
 > que junta hechos del servidor y los clasifica en **bloqueantes** y **avisos**. Un bloqueante corta el
 > deploy antes de escribir nada.
 
-Los chequeos: `vps connection`, `docker`, `sudo`, `remote path`, `disk space`, `memory`,
+Los chequeos: `vps connection`, `docker`, `sudo`, `remote path`, `remote path syntax`, `disk space`, `memory`,
 `ssh key file`, `ssh agent`, `ssh agent socket`, `gitman file`, `gitman repositories`,
 `gitman dependency script`, `enterprise directory`, `enterprise repository`, `postgresql version`,
 `database identifiers`, `native host`, `seed database`, `traefik` y `public url`. Sembrar agrega dos
@@ -1050,6 +1086,7 @@ locales y, sólo si pasan, una sesión SSH. Todos bloquean; no hay avisos. **Cua
 | Chequeo | Qué rechaza |
 |---|---|
 | `database identifiers` | Un `db_user` o `db_name` que PostgreSQL no aceptaría |
+| `remote path syntax` | *(3.21)* Un `remote_path` que no sirve dentro de un comando remoto: tiene que ser absoluto, por debajo de `/`, y de letras, dígitos y `. _ - / @ + :` — sin espacios. El asistente y la GUI también lo rechazan, antes de escribir nada |
 | `same host` | *(`--from-env`)* Los dos entornos están en servidores distintos — bajá un dump y usá `--file`. Compara el host y el puerto tal como están escritos en `instance.yaml`, así que la misma máquina escrita una vez como IP y otra como nombre cuenta como dos |
 | `native pair` | *(`--from-env`)* Dos entornos `native` en un mismo host: comparten el servicio de Odoo, así que pararlo pararía los dos |
 | `odoo version` | Una base de una serie de Odoo distinta de la que corre el destino. Con `--file` sólo puede saberlo si es un zip de Odoo, que trae un `manifest.json`: un `.sql` o un dump custom no dicen nada de su serie y el chequeo pasa sin comparar |

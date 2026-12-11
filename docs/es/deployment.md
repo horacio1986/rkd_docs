@@ -36,7 +36,7 @@ framework por defecto buscara los modulos en dicho directorio.
 
 ## Comandos para los Despliegues:
 
-Cinco de los seis subcomandos existen también como alias de nivel raíz, que es lo que lista `rkd --help`:
+Cinco de los siete subcomandos existen también como alias de nivel raíz, que es lo que lista `rkd --help`:
 
 | Subcomando | Alias | Qué hace |
 |---|---|---|
@@ -46,6 +46,7 @@ Cinco de los seis subcomandos existen también como alias de nivel raíz, que es
 | `rkd deploy list-modules [-p RUTA] [-a/--all]` | `rkd deploy-list` | Listar los módulos que hay bajo `addons/` |
 | `rkd deploy validate [-p RUTA]` | `rkd deploy-validate` | Validar los módulos antes de mandarlos |
 | `rkd deploy run -t NOMBRE [-m MOD]… [--dry-run] [--skip-backup] [--skip-validation] [-y/--yes]` | `rkd deploy-run` | Desplegar a un destino |
+| `rkd deploy history [-n N] [-t NOMBRE]` | — | Ver qué se desplegó, lo más reciente primero |
 
 Ojo que el alias de `list-modules` es `deploy-list`, no `deploy-list-modules`.
 
@@ -120,7 +121,92 @@ rkd deploy validate
 > para todo proyecto. Los dos pasan ahora por el mismo punto de entrada que la CLI. En 3.14.2 y
 > anteriores, desplegá desde la terminal.
 
----------------------------
+---------------------------------
+
+### Qué hace un despliegue ahora, paso a paso
+
+> **Reescrito en la 3.21.** Las validaciones, el backup y el rollback se leían del lugar equivocado
+> del `deploy.yaml`: `rkd deploy init` las escribe en el nivel superior, y el deployer las buscaba
+> adentro del target. **Las validaciones no corrían nunca** — y el rollback era peor que inútil: el
+> backup copiaba los módulos desde tu fuente local, así que revertir volvía a subir el mismísimo
+> código que acababa de fallar.
+
+Una corrida pasa ahora por seis pasos, en este orden:
+
+~~~
+Validating configuration...
+Validating modules...
+Checking connectivity...
+Creating backup...
+Deploying modules...
+Executing post-deploy actions...
+~~~
+
+Que falle cualquiera de los primeros tres corta el despliegue sin tocar el servidor; el backup es
+el primer paso que escribe ahí, y lo único que escribe es la copia que está tomando. Que falle
+mientras despliega dispara el rollback. Que fallen las acciones post-deploy se
+informa como aviso — los módulos ya están puestos, así que el despliegue cuenta como `partial` y no
+como fallido.
+
+> **Las validaciones ahora corren de verdad, así que un despliegue que antes pasaba puede frenar.**
+> Un XML roto o un manifiesto mal escrito se detecta antes de abrir SSH, donde antes viajaba al
+> servidor. Si para una corrida necesitás el comportamiento anterior, `--skip-validation` las apaga —
+> ahora es un interruptor real, no un no-op.
+
+### El backup vive en el servidor
+
+> **Cambió en la 3.21.** El `backup.path` del `deploy.yaml` describía un directorio de tu máquina;
+> ahí ya no escribe nadie. Ahora nombra un directorio **en el VPS**, y una ruta relativa cuelga del
+> home del usuario SSH, no de tu proyecto.
+
+Antes de copiar nada, el deployer copia cada módulo que va a reemplazar a
+`<backup.path>/<clave>/<timestamp>/`, donde `<clave>` es la ruta remota de addons con sus barras
+convertidas en guiones bajos — `/mnt/extra-addons` queda como `mnt_extra-addons`. Conserva los
+`keep_last` más nuevos (3 por defecto). Odoo.sh no tiene paso de backup: ahí el rollback revierte el commit que empujó este
+deployer.
+
+Hay tres errores de configuración que ahora se rechazan antes de conectarse: una ruta de addons que
+no sea absoluta, un `backup.path` que empiece con `~`, y un `keep_last` que no sea un entero. Los dos
+últimos sólo se chequean con el backup habilitado, así que `--skip-backup` también los saltea.
+
+> **El rollback restaura lo que el backup tenga.** Si el despliegue falla, cada módulo de esa corrida
+> se saca del destino y se vuelve a poner la copia guardada; Odoo se reinicia sólo si tu
+> `post_deploy` lo pide. Con `--skip-backup` no hay nada que restaurar, y el despliegue lo dice en
+> vez de simular que revirtió. Las copias viejas en tu `.rkd/deploy_backups/` local quedaron
+> huérfanas y se pueden borrar.
+
+> **Los `*.env` de los módulos ya no viajan (3.21).** El empaquetador excluía `.env` por nombre
+> exacto, así que un `prod.env` adentro de un módulo llegaba al VPS o al repositorio de Odoo.sh.
+> Ahora se excluye cualquier `*.env`; el `*.env.example` sigue viajando. Además, declarar
+> `modules.exclude_patterns` en el `deploy.yaml` antes **reemplazaba** las exclusiones de fábrica
+> (`.git`, `__pycache__`, `tests`…) — ahora las tuyas se suman a ellas.
+
+### Qué se desplegó
+
+> **Nuevo en la 3.22.** Cada despliegue real —de módulos, de instancias y de importaciones de base,
+> desde la CLI o desde la GUI— agrega una línea a `.rkd/history.jsonl`, y `rkd deploy history` la
+> lee de vuelta.
+
+~~~
+rkd deploy history                 # los últimos 20, lo más reciente primero
+rkd deploy history -n 0            # todos
+rkd deploy history -t production   # un destino o entorno
+~~~
+
+![rkd deploy history](../img/term-deploy-history.svg)
+
+Una simulación no registra nada, y responder *no* a la confirmación tampoco: eso vuelve antes de
+que el despliegue arranque. Un despliegue que falló sí queda registrado, y también uno que
+interrumpís con `Ctrl-C` una vez en marcha: justamente de eso se trata. Cada línea lleva el destino, el host, el resultado, cuándo
+corrió y cuánto tardó, el commit de git, y para un despliegue de módulos los módulos que llevó.
+
+`.rkd/deploy.log` corre la misma suerte: la sección `logging` del `deploy.yaml` existía desde antes
+pero no la leía nadie, y ahora se escribe de verdad. Los dos archivos están gitignoreados, los dos
+quedan afuera de `rkd pack`, y a los dos se les redactan las credenciales — por una heurística, así
+que un secreto con una forma inusual podría colarse igual. Tratalos como archivos que conocen tus
+hosts.
+
+---
 
 ## Despliegue en Odoo SH
 

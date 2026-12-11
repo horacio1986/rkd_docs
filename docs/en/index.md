@@ -1,6 +1,6 @@
 # Welcome to RKD as ROCKETDOO!
 
-> **Version 3.18** of ROCKETDOO — refresh a deployed environment from another one or from a backup with `rkd instance import-db` — on top of your project's `requirements.txt` installed wherever Odoo is built, Gitman that reaches Odoo, a reverse proxy that answers, per-environment performance settings and Odoo 20.
+> **Version 3.22** of ROCKETDOO — a deploy history you can read back, a `rkd status` that compares what is declared against what is there, and a deploy that finally validates, backs up and rolls back for real — on top of importing a database into a deployed environment, the project's `requirements.txt`, Gitman that reaches Odoo and Odoo 20.
 
 ![rocketdoo-welcome](../img/rkd-v3.png)
 
@@ -10,6 +10,64 @@ Rocketdoo is a Python-based framework designed to provide a fast and efficient d
 
 With Rocketdoo, you can deploy one or several environments for Odoo development in just a few simple steps.
 It allows you to create new modules or features for both the Enterprise and Community editions.
+
+## What's New in 3.19 to 3.22
+
+### 📋 A deploy history, and a `rkd status` that knows about it
+
+> **New in 3.22.** Every real deploy — modules, instances and database imports, from the terminal or
+> the GUI — is recorded in `.rkd/history.jsonl`, failures included.
+
+~~~
+rkd deploy history              # the last 20, newest first
+rkd deploy history -t prod      # one target or environment
+~~~
+
+![rkd deploy history](../img/term-deploy-history.svg)
+
+`rkd status` grew with it: besides the `docker compose ps` it always printed, it now shows what your
+`docker-compose.yaml` **declares** against what is running, and the last outcome of every target in
+`deploy.yaml` and every environment in `instance.yaml`. A target nobody ever deployed says so.
+
+>>> [What gets recorded, and the log that finally gets written](deployment.md)
+
+### 🛟 A deploy that validates, backs up and rolls back — for real
+
+> **Fixed in 3.21.** `rkd deploy init` writes `validations` and `backup` at the top level of
+> `deploy.yaml`, and the deployer read them from inside the target. **The validations never ran**,
+> and the rollback had nothing to restore.
+
+Now a run validates the configuration and the modules before opening SSH, backs up **on the server**
+the modules it is about to replace, and if the deploy fails puts them back. `--skip-validation` is a
+real switch instead of a no-op — which also means **a deploy that used to pass can now stop** on a
+broken XML it was previously carrying to production.
+
+Along the way: a `prod.env` inside a module no longer travels to the server, and your own
+`exclude_patterns` are added to the built-in ones instead of replacing them.
+
+### 🧪 Odoo neutralizes staging too
+
+> **Since 3.20.** On a seed or an import into `stage`, from Odoo 16, the deploy also runs Odoo's own
+> `odoo neutralize` after Rocketdoo's statements — the `neutralize.sql` of every installed module and
+> the mark that shows the database as neutralized. It never runs towards production.
+
+If that step fails the database is dropped and the restore fails, so an operation that used to end
+green can now stop. Odoo 15 has no such command and says so instead.
+
+### 🌐 `/websocket` works through the Traefik domain again
+
+> **Fixed in 3.21.** Enabling Traefik reads `workers` from `config/odoo.conf`. Without workers it
+> stops writing the longpolling router, so `/websocket` lands on 8069 where a threaded Odoo serves
+> it — and Discuss stops breaking through the domain.
+
+The override is written once, so changing `workers` later means `rkd traefik off` and `on` again.
+
+### 🐶 Fourteen seconds
+
+`rkd launch` ends on a hint now, and the hint leads somewhere: `rkd snoopy`, the Apollo 13 burn drawn
+in braille, timed to the fourteen seconds it actually lasted.
+
+---
 
 ## What's New in 3.18
 
