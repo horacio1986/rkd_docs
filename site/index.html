@@ -324,6 +324,78 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#whats-new-in-319-to-322" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's New in 3.19 to 3.22
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What&#39;s New in 3.19 to 3.22">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-deploy-history-and-a-rkd-status-that-knows-about-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📋 A deploy history, and a rkd status that knows about it
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-deploy-that-validates-backs-up-and-rolls-back-for-real" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛟 A deploy that validates, backs up and rolls back — for real
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#odoo-neutralizes-staging-too" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 Odoo neutralizes staging too
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#websocket-works-through-the-traefik-domain-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🌐 /websocket works through the Traefik domain again
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fourteen-seconds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🐶 Fourteen seconds
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#whats-new-in-318" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1158,6 +1230,78 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#whats-new-in-319-to-322" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's New in 3.19 to 3.22
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What&#39;s New in 3.19 to 3.22">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-deploy-history-and-a-rkd-status-that-knows-about-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📋 A deploy history, and a rkd status that knows about it
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-deploy-that-validates-backs-up-and-rolls-back-for-real" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛟 A deploy that validates, backs up and rolls back — for real
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#odoo-neutralizes-staging-too" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 Odoo neutralizes staging too
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#websocket-works-through-the-traefik-domain-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🌐 /websocket works through the Traefik domain again
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fourteen-seconds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🐶 Fourteen seconds
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#whats-new-in-318" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1625,21 +1769,72 @@
 
 <h1 id="welcome-to-rkd-as-rocketdoo">Welcome to RKD as ROCKETDOO!</h1>
 <blockquote>
-<p><strong>Version 3.18</strong> of ROCKETDOO — refresh a deployed environment from another one or from a backup with <code>rkd instance import-db</code> — on top of your project's <code>requirements.txt</code> installed wherever Odoo is built, Gitman that reaches Odoo, a reverse proxy that answers, per-environment performance settings and Odoo 20.</p>
+<p><strong>Version 3.22</strong> of ROCKETDOO — a deploy history you can read back, a <code>rkd status</code> that compares what is declared against what is there, and a deploy that finally validates, backs up and rolls back for real — on top of importing a database into a deployed environment, the project's <code>requirements.txt</code>, Gitman that reaches Odoo and Odoo 20.</p>
 </blockquote>
 <p><img alt="rocketdoo-welcome" src="img/rkd-v3.png" /></p>
 <p><strong>Rocketdoo is a development and delivery platform for Odoo teams that standardizes, automates, and abstracts the lifecycle of Odoo environments, from local development all the way to deployment.</strong></p>
 <p>Rocketdoo is a Python-based framework designed to provide a fast and efficient development environment.</p>
 <p>With Rocketdoo, you can deploy one or several environments for Odoo development in just a few simple steps.
 It allows you to create new modules or features for both the Enterprise and Community editions.</p>
+<h2 id="whats-new-in-319-to-322">What's New in 3.19 to 3.22</h2>
+<h3 id="a-deploy-history-and-a-rkd-status-that-knows-about-it">📋 A deploy history, and a <code>rkd status</code> that knows about it</h3>
+<blockquote>
+<p><strong>New in 3.22.</strong> Every real deploy — modules, instances and database imports, from the terminal or
+the GUI — is recorded in <code>.rkd/history.jsonl</code>, failures and cancellations included.</p>
+</blockquote>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>rkd deploy history              # the last 20, newest first
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>rkd deploy history -t prod      # one target or environment
+</span></code></pre></div>
+<p><img alt="rkd deploy history" src="img/term-deploy-history.svg" /></p>
+<p><code>rkd status</code> grew with it: besides the <code>docker compose ps</code> it always printed, it now shows what your
+<code>docker-compose.yaml</code> <strong>declares</strong> against what is running, and the last outcome of every target in
+<code>deploy.yaml</code> and every environment in <code>instance.yaml</code>. A target nobody ever deployed says so.</p>
+<blockquote>
+<blockquote>
+<blockquote>
+<p><a href="deployment/">What gets recorded, and the log that finally gets written</a></p>
+</blockquote>
+</blockquote>
+</blockquote>
+<h3 id="a-deploy-that-validates-backs-up-and-rolls-back-for-real">🛟 A deploy that validates, backs up and rolls back — for real</h3>
+<blockquote>
+<p><strong>Fixed in 3.21.</strong> <code>rkd deploy init</code> writes <code>validations</code> and <code>backup</code> at the top level of
+<code>deploy.yaml</code>, and the deployer read them from inside the target. <strong>The validations never ran</strong>,
+and the rollback had nothing to restore.</p>
+</blockquote>
+<p>Now a run validates the configuration and the modules before opening SSH, backs up <strong>on the server</strong>
+the modules it is about to replace, and if the deploy fails puts them back. <code>--skip-validation</code> is a
+real switch instead of a no-op — which also means <strong>a deploy that used to pass can now stop</strong> on a
+broken XML it was previously carrying to production.</p>
+<p>Along the way: a <code>prod.env</code> inside a module no longer travels to the server, and your own
+<code>exclude_patterns</code> are added to the built-in ones instead of replacing them.</p>
+<h3 id="odoo-neutralizes-staging-too">🧪 Odoo neutralizes staging too</h3>
+<blockquote>
+<p><strong>Since 3.20.</strong> On a seed or an import into <code>stage</code>, from Odoo 16, the deploy also runs Odoo's own
+<code>odoo neutralize</code> after Rocketdoo's statements — the <code>neutralize.sql</code> of every installed module and
+the mark that shows the database as neutralized. It never runs towards production.</p>
+</blockquote>
+<p>If that step fails the database is dropped and the restore fails, so an operation that used to end
+green can now stop. Odoo 15 has no such command and says so instead.</p>
+<h3 id="websocket-works-through-the-traefik-domain-again">🌐 <code>/websocket</code> works through the Traefik domain again</h3>
+<blockquote>
+<p><strong>Fixed in 3.21.</strong> Enabling Traefik reads <code>workers</code> from <code>config/odoo.conf</code>. Without workers it
+stops writing the longpolling router, so <code>/websocket</code> lands on 8069 where a threaded Odoo serves
+it — and Discuss stops breaking through the domain.</p>
+</blockquote>
+<p>The override is written once, so changing <code>workers</code> later means <code>rkd traefik off</code> and <code>on</code> again.</p>
+<h3 id="fourteen-seconds">🐶 Fourteen seconds</h3>
+<p><code>rkd launch</code> ends on a hint now, and the hint leads somewhere: <code>rkd snoopy</code>, the Apollo 13 burn drawn
+in braille, timed to the fourteen seconds it actually lasted.</p>
+<hr />
 <h2 id="whats-new-in-318">What's New in 3.18</h2>
 <h3 id="import-a-database-into-a-deployed-environment">🗃️ Import a database into a deployed environment</h3>
 <blockquote>
 <p><strong>New in 3.18.</strong> <code>rkd instance import-db</code> replaces the database and filestore of an environment
 with another environment's or with a file. Refreshing staging from production is one command.</p>
 </blockquote>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>rkd instance import-db --env stage --from-env prod
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>rkd instance import-db --env prod --file backup.zip
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>rkd instance import-db --env stage --from-env prod
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>rkd instance import-db --env prod --file backup.zip
 </span></code></pre></div>
 <p><img alt="The Instances screen, with the import row on each environment" src="img/gui-instances-en.png" /></p>
 <p>The source is never touched: only the destination changes, and its Odoo is stopped for the restore
@@ -1729,12 +1924,12 @@ which the REST endpoint did all along, while the button the interface actually u
 environment's name: a <code>resources</code> block in <code>.rkd/instance.yaml</code> sets them per environment, and
 <code>rkd instance init</code> asks for them.</p>
 </blockquote>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>environments:
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  prod:
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    resources:
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>      limit_time_cpu: 600     # seconds; Odoo&#39;s default of 60 halves a large import
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>      limit_time_real: 1200
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>      workers: 4
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>environments:
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  prod:
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    resources:
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>      limit_time_cpu: 600     # seconds; Odoo&#39;s default of 60 halves a large import
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>      limit_time_real: 1200
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>      workers: 4
 </span></code></pre></div>
 <p>Every field is optional and an absent one keeps the default the environment name implies, so an
 <code>instance.yaml</code> without the block deploys exactly as it used to.</p>
@@ -1764,8 +1959,8 @@ database when you configure the environment and the deploy dumps it, transfers i
 the server — filestore included — and neutralizes what must not run there.</p>
 </blockquote>
 <p><img alt="The Instances screen, with the seed database selector on each environment" src="img/gui-instances-en.png" /></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>rkd instance init             # &quot;Database for stage:&quot; → pick a local database, or none
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>rkd instance deploy -e stage
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>rkd instance init             # &quot;Database for stage:&quot; → pick a local database, or none
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>rkd instance deploy -e stage
 </span></code></pre></div>
 <p>Three rules are worth knowing before you use it:</p>
 <ul>
@@ -1797,7 +1992,7 @@ the deploy before anything is written.</p>
 <p><code>--dry-run</code> used to print "Deployment successful" without touching the VPS — and still wrote a
 secrets file locally. Now it runs that same pre-flight, connects only to read, writes nothing, and
 exits non-zero when something blocks. So this finally means what it looks like:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>rkd instance deploy -e prod --dry-run &amp;&amp; rkd instance deploy -e prod
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>rkd instance deploy -e prod --dry-run &amp;&amp; rkd instance deploy -e prod
 </span></code></pre></div>
 <p>It checks the connection, Docker, <code>sudo</code>, the remote path, disk space, memory, your SSH key and
 agent, the Gitman file and its repositories, the Enterprise directory, the PostgreSQL version, the
@@ -1818,7 +2013,7 @@ canonical order: <code>enterprise, extra-addons, nested dirs, gitman</code>.</p>
 <p><strong>New in 3.12.</strong> The Odoo container only exposes its port; something has to answer on 80/443 and
 get the certificate.</p>
 </blockquote>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>rkd instance traefik -e prod
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>rkd instance traefik -e prod
 </span></code></pre></div>
 <p>Installs Traefik on that environment's server, once per host, with the same configuration <code>rkd
 traefik</code> renders locally. It is safe to run again — files you tuned and certificates already issued
@@ -1905,9 +2100,9 @@ screen has a field to paste into, for when you reach <code>http://localhost:8070
 <h3 id="ci-for-your-project-rkd-ci">⚙️ CI for your project (<code>rkd ci</code>)</h3>
 <p><code>rkd ci init</code> writes a GitHub Actions workflow <strong>into your project</strong> that lints your addons and
 installs them against a real Odoo:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>rkd ci init        # writes .github/workflows/rkd-ci.yml
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>rkd ci prepare     # regenerates what a clean clone does not carry
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>rkd ci modules     # the installable modules Odoo can reach
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>rkd ci init        # writes .github/workflows/rkd-ci.yml
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>rkd ci prepare     # regenerates what a clean clone does not carry
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>rkd ci modules     # the installable modules Odoo can reach
 </span></code></pre></div>
 <p>It never overwrites a workflow that differs from what it would write, and the expensive install job
 is limited to pull requests by default, because Actions minutes are a shared quota on private repos.</p>
@@ -1954,9 +2149,9 @@ prints, or <code>--open</code>.</p>
 <p>A <em>golden path</em> is a named, supported combination of Odoo version, edition and PostgreSQL version.
 Rocketdoo shipped ten of them at the time — Odoo 15 to 19, Community and Enterprise; today there are
 twelve — and they became the source of truth for both the wizard and non-interactive setup:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>rkd profiles list              # the whole matrix
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>rkd profiles show odoo18-ce    # detail of one profile
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>rkd init --profile odoo18-ce   # create the environment without any prompts
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>rkd profiles list              # the whole matrix
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>rkd profiles show odoo18-ce    # detail of one profile
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>rkd init --profile odoo18-ce   # create the environment without any prompts
 </span></code></pre></div>
 <p>Three of them (<code>odoo15-ce</code>, <code>odoo18-ce</code>, <code>odoo19-ee</code>) were built by CI on every release PR; the rest
 are best effort. Odoo↔PostgreSQL compatibility is validated now, so the wizard can no longer produce
@@ -1998,7 +2193,7 @@ the change does not merge.</p>
 <p>Version 3 is the most complete release of <strong>ROCKETDOO</strong> to date. It keeps everything from version 2 and adds four major new capabilities:</p>
 <h3 id="graphical-user-interface-gui">🖥️ Graphical User Interface (GUI)</h3>
 <p><strong>Rocketdoo v3</strong> ships with its own web-based GUI, launched directly from the terminal with a single command:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>rkd gui
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>rkd gui
 </span></code></pre></div>
 <p>The GUI opens in your browser at the URL <code>rkd gui</code> prints — since 3.4 that URL carries a session
 token — and provides:</p>
@@ -2024,24 +2219,24 @@ token — and provides:</p>
 </blockquote>
 <h3 id="mailpit-email-testing-rkd-mail">📧 Mailpit Email Testing (<code>rkd mail</code>)</h3>
 <p>The new <code>mail</code> command integrates <a href="https://github.com/axllent/mailpit">Mailpit</a> — a local SMTP server and web UI that captures all outgoing emails from Odoo instead of sending them.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>rkd mail on       # Enable Mailpit and configure Odoo SMTP
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>rkd mail off      # Disable Mailpit and restore defaults
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>rkd mail status   # Show current status
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>rkd mail open     # Open the Mailpit web UI in the browser
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>rkd mail on       # Enable Mailpit and configure Odoo SMTP
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>rkd mail off      # Disable Mailpit and restore defaults
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>rkd mail status   # Show current status
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>rkd mail open     # Open the Mailpit web UI in the browser
 </span></code></pre></div>
 <h3 id="traefik-reverse-proxy-rkd-traefik">🌐 Traefik Reverse Proxy (<code>rkd traefik</code>)</h3>
 <p>The <code>traefik</code> command makes it easy to expose your local Odoo instance using a custom domain, either for local development or full production with HTTPS and Let's Encrypt.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>rkd traefik on      # Interactive setup: domain, mode (local/production)
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>rkd traefik off     # Remove Traefik integration from the project
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>rkd traefik status  # Show current Traefik configuration
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>rkd traefik guide   # Step-by-step guide for local domain setup
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rkd traefik on      # Interactive setup: domain, mode (local/production)
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>rkd traefik off     # Remove Traefik integration from the project
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>rkd traefik status  # Show current Traefik configuration
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>rkd traefik guide   # Step-by-step guide for local domain setup
 </span></code></pre></div>
 <h3 id="full-vps-instance-deployment-rkd-instance">🚀 Full VPS Instance Deployment (<code>rkd instance</code>)</h3>
 <p>The <code>instance</code> command allows you to deploy a complete Odoo instance to a VPS — either as a Dockerized build or as a native installation — using a simple interactive wizard.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rkd instance init                # Configure stage/prod environments interactively
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>rkd instance deploy --env stage  # Deploy to staging
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>rkd instance deploy --env prod   # Deploy to production
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>rkd instance status              # Show configured deployment targets
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>rkd instance init                # Configure stage/prod environments interactively
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>rkd instance deploy --env stage  # Deploy to staging
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>rkd instance deploy --env prod   # Deploy to production
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>rkd instance status              # Show configured deployment targets
 </span></code></pre></div>
 <hr />
 <h2 id="from-version-2-still-available">From Version 2 — Still Available</h2>

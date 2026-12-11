@@ -925,6 +925,14 @@ Odoo and Docker read, lives in the hidden <code>.rkd/</code> directory.</p>
 <td><code>.rkd/secrets/</code></td>
 <td>Generated credentials — <strong>never share this directory.</strong></td>
 </tr>
+<tr>
+<td><code>.rkd/history.jsonl</code></td>
+<td>One line per deploy, instance deploy and database import (3.22) — read it with <a href="../deployment/"><code>rkd deploy history</code></a>.</td>
+</tr>
+<tr>
+<td><code>.rkd/deploy.log</code></td>
+<td>The output of those runs. The <code>logging</code> section of <code>deploy.yaml</code> existed before, but nothing wrote this file until 3.22.</td>
+</tr>
 </tbody>
 </table>
 <p>Two files in the project root are worth naming on their own:</p>
@@ -946,9 +954,14 @@ Odoo and Docker read, lives in the hidden <code>.rkd/</code> directory.</p>
 </tr>
 </tbody>
 </table>
-<p><code>rkd scaffold</code> adds five of those paths to <code>.gitignore</code> — <code>.rkd/secrets/</code>, <code>.rkd/instance.yaml</code>,
-<code>.rkd/deploy.yaml</code>, <code>.rkd/deploy_backups/</code> and <code>.rkd/deploy.log</code> — and <code>rkd info</code> prints a <strong>Secrets
-at risk</strong> panel when that coverage is missing. Note that <code>.rkd/traefik.yaml</code> is <em>not</em> among them: it
+<p><code>rkd scaffold</code> adds those paths to <code>.gitignore</code> — <code>.rkd/secrets/</code>, <code>.rkd/instance.yaml</code>,
+<code>.rkd/deploy.yaml</code>, <code>.rkd/deploy_backups/</code>, <code>.rkd/deploy.log</code> and, since 3.22, <code>.rkd/history.jsonl</code>.
+When a rule is missing, <code>rkd info</code> prints a <strong>Secret rules missing</strong> panel. It was called <em>Secrets at
+risk</em> until 3.21, and renamed because of what it actually measures: it compares the lines of your
+<code>.gitignore</code> against the rules Rocketdoo expects, so a rule you wrote differently — or one in a
+parent <code>.gitignore</code> — showed up as a risk that was not there.</p>
+<p>Those last two files know your hosts, targets and remote errors. Their credentials are redacted
+before being written, but by a heuristic: a secret in an unusual shape could still get through. Note that <code>.rkd/traefik.yaml</code> is <em>not</em> among them: it
 holds no credential, only the local proxy settings.</p>
 <blockquote>
 <p><strong>A pack is not sanitized to the point of being publishable.</strong> <code>rkd pack</code> keeps the four ignored

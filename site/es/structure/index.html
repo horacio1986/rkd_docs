@@ -925,6 +925,14 @@ los archivos que leen Odoo y Docker, vive en el directorio oculto <code>.rkd/</c
 <td><code>.rkd/secrets/</code></td>
 <td>Credenciales generadas — <strong>nunca compartas este directorio.</strong></td>
 </tr>
+<tr>
+<td><code>.rkd/history.jsonl</code></td>
+<td>Una línea por despliegue, despliegue de instancia e importación de base (3.22) — se lee con <a href="../deployment/"><code>rkd deploy history</code></a>.</td>
+</tr>
+<tr>
+<td><code>.rkd/deploy.log</code></td>
+<td>La salida de esas corridas. La sección <code>logging</code> del <code>deploy.yaml</code> existía desde antes, pero hasta la 3.22 no había nada que escribiera este archivo.</td>
+</tr>
 </tbody>
 </table>
 <p>Hay dos archivos en la raíz del proyecto que vale nombrar aparte:</p>
@@ -946,9 +954,15 @@ los archivos que leen Odoo y Docker, vive en el directorio oculto <code>.rkd/</c
 </tr>
 </tbody>
 </table>
-<p><code>rkd scaffold</code> agrega cinco de esas rutas al <code>.gitignore</code> —<code>.rkd/secrets/</code>, <code>.rkd/instance.yaml</code>,
-<code>.rkd/deploy.yaml</code>, <code>.rkd/deploy_backups/</code> y <code>.rkd/deploy.log</code>— y <code>rkd info</code> imprime un panel
-<strong>Secrets at risk</strong> cuando falta esa cobertura. Ojo que <code>.rkd/traefik.yaml</code> <em>no</em> está entre ellas: no
+<p><code>rkd scaffold</code> agrega esas rutas al <code>.gitignore</code> —<code>.rkd/secrets/</code>, <code>.rkd/instance.yaml</code>,
+<code>.rkd/deploy.yaml</code>, <code>.rkd/deploy_backups/</code>, <code>.rkd/deploy.log</code> y, desde la 3.22,
+<code>.rkd/history.jsonl</code>—. Cuando falta una regla, <code>rkd info</code> imprime un panel <strong>Secret rules missing</strong>.
+Hasta la 3.21 se llamaba <em>Secrets at risk</em>, y se renombró por lo que realmente mide: compara las
+líneas de tu <code>.gitignore</code> contra las reglas que Rocketdoo espera, así que una regla que vos
+escribiste distinto —o una que está en un <code>.gitignore</code> padre— aparecía como un riesgo que no existía.</p>
+<p>Esos dos últimos archivos conocen tus hosts, tus destinos y los errores remotos. Sus credenciales se
+redactan antes de escribirse, pero por una heurística: un secreto con una forma inusual podría
+colarse igual. Ojo que <code>.rkd/traefik.yaml</code> <em>no</em> está entre ellas: no
 guarda ninguna credencial, sólo la configuración del proxy local.</p>
 <blockquote>
 <p><strong>Un pack no queda saneado al punto de poder publicarse.</strong> <code>rkd pack</code> mantiene afuera del ZIP las

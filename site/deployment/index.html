@@ -615,6 +615,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Deployment Commands:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-deploy-does-now-step-by-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a deploy does now, step by step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-backup-lives-on-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The backup lives on the server
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-has-been-deployed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What has been deployed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -824,6 +863,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Deployment Commands:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-deploy-does-now-step-by-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a deploy does now, step by step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-backup-lives-on-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The backup lives on the server
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-has-been-deployed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What has been deployed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -977,6 +1055,11 @@ the reverse proxy. If there is nothing running on the server yet, you want <code
 <td><code>rkd deploy-run</code></td>
 <td>Deploy to a target</td>
 </tr>
+<tr>
+<td><code>rkd deploy history [-n N] [-t NAME]</code></td>
+<td>—</td>
+<td>Show what has been deployed, newest first</td>
+</tr>
 </tbody>
 </table>
 <p>Note the alias of <code>list-modules</code> is <code>deploy-list</code>, not <code>deploy-list-modules</code>.</p>
@@ -1040,11 +1123,74 @@ that reported success anyway, the second showing an empty <em>Validation errors<
 project. Both now go through the same entry point as the CLI. On 3.14.2 and earlier, deploy from the
 terminal.</p>
 </blockquote>
+<h3 id="what-a-deploy-does-now-step-by-step">What a deploy does now, step by step</h3>
+<blockquote>
+<p><strong>Rewritten in 3.21.</strong> Validations, backup and rollback used to be read from the wrong place in
+<code>deploy.yaml</code>: <code>rkd deploy init</code> writes them at the top level, and the deployer looked for them
+inside the target. <strong>The validations never ran</strong>, and the rollback had nothing to restore.</p>
+</blockquote>
+<p>A run now goes through six steps, in this order:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Validating configuration...
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Validating modules...
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Checking connectivity...
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Creating backup...
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>Deploying modules...
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Executing post-deploy actions...
+</span></code></pre></div>
+<p>A failure in any of the first four stops the deploy before anything is written to the server. A
+failure while deploying triggers the rollback. A failure in the post-deploy actions is reported as a
+warning — the modules are already there, so the deploy counts as <code>partial</code> rather than failed.</p>
+<blockquote>
+<p><strong>The validations run for real now, so a deploy that used to pass can stop.</strong> A broken XML or a
+bad manifest is caught before SSH is opened, where before it travelled to the server. If you need
+the old behaviour for one run, <code>--skip-validation</code> turns them off — it is a real switch now, not a
+no-op.</p>
+</blockquote>
+<h3 id="the-backup-lives-on-the-server">The backup lives on the server</h3>
+<blockquote>
+<p><strong>Changed in 3.21.</strong> <code>backup.path</code> in <code>deploy.yaml</code> used to describe a directory on your machine;
+nothing writes there any more. It now names a directory <strong>on the VPS</strong>, and a relative path hangs
+off the SSH user's home — not off your project.</p>
+</blockquote>
+<p>Before copying anything, the deployer copies each module it is about to replace into
+<code>&lt;backup.path&gt;/&lt;remote addons path&gt;/&lt;timestamp&gt;/</code>, keeping the newest <code>keep_last</code> (3 by default).
+Odoo.sh has no backup step: there, the rollback reverts the commit this deployer pushed.</p>
+<p>Three configuration mistakes are now refused before connecting: an addons path that is not absolute,
+a <code>backup.path</code> starting with <code>~</code>, and a <code>keep_last</code> that is not an integer.</p>
+<blockquote>
+<p><strong>Rollback restores what the backup holds.</strong> If deploying fails, each module of that run is removed
+from the destination and the backed-up copy is put back; Odoo is restarted only if your
+<code>post_deploy</code> asks for it. With <code>--skip-backup</code> there is nothing to restore, and the deploy says
+so rather than pretending it rolled back. The old copies in your local <code>.rkd/deploy_backups/</code> are
+leftovers now and can be deleted.</p>
+<p><strong>Module <code>*.env</code> files no longer travel (3.21).</strong> The packager excluded <code>.env</code> by exact name, so a
+<code>prod.env</code> inside a module reached the VPS or the Odoo.sh repository. Any <code>*.env</code> is excluded now;
+<code>*.env.example</code> still travels. Also, declaring <code>modules.exclude_patterns</code> in <code>deploy.yaml</code> used to
+<strong>replace</strong> the built-in exclusions (<code>.git</code>, <code>__pycache__</code>, <code>tests</code>…) — now yours are added to
+them.</p>
+</blockquote>
+<h3 id="what-has-been-deployed">What has been deployed</h3>
+<blockquote>
+<p><strong>New in 3.22.</strong> Every real deploy — modules, instances and database imports, from the CLI or the
+GUI — appends a line to <code>.rkd/history.jsonl</code>, and <code>rkd deploy history</code> reads it back.</p>
+</blockquote>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>rkd deploy history                 # the last 20, newest first
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>rkd deploy history -n 0            # all of them
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>rkd deploy history -t production   # one target or environment
+</span></code></pre></div>
+<p><img alt="rkd deploy history" src="../img/term-deploy-history.svg" /></p>
+<p>A dry run records nothing. A deploy that failed, or that you cancelled, is recorded too — that is
+the point. Each line carries the target, the host, the outcome, when it ran and how long it took,
+the git commit, and for a module deploy the modules it carried.</p>
+<p><code>.rkd/deploy.log</code> gets the same treatment: the <code>logging</code> section of <code>deploy.yaml</code> existed before but
+nothing read it, and now it is written for real. Both files are gitignored, both are kept out of
+<code>rkd pack</code>, and both have their credentials redacted — by a heuristic, so a secret in an unusual
+shape could still get through. Treat them as files that know your hosts.</p>
 <hr />
 <h2 id="deployment-to-odoo-sh">Deployment to Odoo SH</h2>
 <p>To get started, the developer must have developer access to the Odoo SH environment and repository permissions in order to execute a deployment on an Odoo SH instance. For this reason, when creating the development environment, it is also essential to select the option to manage private repositories, as this will list the SSH keys connected to the developer’s GitHub repository.</p>
 <p>For this and all deployment scenarios, we will use the following command:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>rkd deploy init
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rkd deploy init
 </span></code></pre></div>
 <p>This command initializes the deployment configuration by guiding us step by step through the required parameters to later execute the application deployment.</p>
 <p><img alt="deploy-init" src="../img/deploy-init.png" /></p>
@@ -1098,13 +1244,13 @@ terminal.</p>
 </blockquote>
 <p><img alt="deploy-view-config" src="../img/deploy-view-config.png" /></p>
 <h2 id="running-a-deployment-on-odoo-sh">Running a Deployment on Odoo SH</h2>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>rkd deploy run --help
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>rkd deploy run --help
 </span></code></pre></div>
 <p><img alt="deploy-run-help" src="../img/deploy-run-help.png" /></p>
 <ul>
 <li>This command displays the available options and flags to execute the deployment. It is recommended to explicitly define the target and module when managing more than one.</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rkd deploy run --target &quot;my target&quot;
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>rkd deploy run --target &quot;my target&quot;
 </span></code></pre></div>
 <p><img alt="deploy-first-run" src="../img/deploy-first-run.png" /></p>
 <p><img alt="deploy-run-view" src="../img/deploy-run-view.png" /></p>
