@@ -619,6 +619,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#several-targets-staging-and-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several targets: staging and production
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#what-a-deploy-does-now-step-by-step" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -867,6 +878,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#several-targets-staging-and-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several targets: staging and production
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#what-a-deploy-does-now-step-by-step" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1015,7 +1037,7 @@ the reverse proxy. If there is nothing running on the server yet, you want <code
 <p>Therefore, the Odoo developer must always create or clone the module they want to work with inside this directory, since the framework will search for modules in this location by default.</p>
 <hr />
 <h2 id="deployment-commands">Deployment Commands:</h2>
-<p>Five of the seven subcommands also exist as a top-level alias, which is what <code>rkd --help</code> lists:</p>
+<p>Five of the eight subcommands also exist as a top-level alias, which is what <code>rkd --help</code> lists:</p>
 <table>
 <thead>
 <tr>
@@ -1028,7 +1050,12 @@ the reverse proxy. If there is nothing running on the server yet, you want <code
 <tr>
 <td><code>rkd deploy init [-f/--force]</code></td>
 <td><code>rkd deploy-init</code></td>
-<td>Create <code>.rkd/deploy.yaml</code> through the wizard</td>
+<td>Add targets to <code>.rkd/deploy.yaml</code> through the wizard</td>
+</tr>
+<tr>
+<td><code>rkd deploy remove -t NAME [-y/--yes]</code></td>
+<td>—</td>
+<td>Remove a target and its saved password</td>
 </tr>
 <tr>
 <td><code>rkd deploy config [-e/--edit]</code></td>
@@ -1074,33 +1101,52 @@ the reverse proxy. If there is nothing running on the server yet, you want <code
 <ul>
 <li>Command to start the deployment configuration process</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>rkd deploy list-modules
+<h3 id="several-targets-staging-and-production">Several targets: staging and production</h3>
+<blockquote>
+<p><strong>New in 3.25.</strong> <code>rkd deploy init</code> <strong>adds</strong> targets, it no longer offers to overwrite the file.
+Running it again with <code>production</code> already configured shows what is there, proposes <code>staging</code> and
+leaves <code>production</code> as it was.</p>
+</blockquote>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>rkd deploy init                          # add another target
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>rkd deploy run -t staging -m my_module   # try it there
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>rkd deploy run -t production -m my_module
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>rkd deploy remove -t staging             # remove it
+</span></code></pre></div>
+<ul>
+<li>Typing a name that already exists asks <code>Reconfigure it?</code>, which defaults to no.</li>
+<li>Names take letters, digits, <code>-</code> and <code>_</code>.</li>
+<li><code>rkd deploy init --force</code> starts over: <strong>it discards every previous target</strong>.</li>
+<li><code>remove</code> touches neither the server nor the history, and refuses to remove the last target left.</li>
+<li>The file is rewritten whole, so comments you added by hand are lost.</li>
+</ul>
+<p>The same is available on the GUI's <a href="../gui/#deploy">Deploy</a> tab, for VPS targets with an SSH key.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>rkd deploy list-modules
 </span></code></pre></div>
 <p><img alt="rkd deploy list-modules" src="../img/term-deploy-list.svg" /></p>
 <ul>
 <li>Command to list the modules prepared for deployment</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>rkd deploy config
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>rkd deploy config
 </span></code></pre></div>
 <ul>
 <li>Command to fully verify the deployment targets defined</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>rkd deploy run
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>rkd deploy run
 </span></code></pre></div>
 <ul>
 <li>Command to execute the deployment</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>rkd deploy run --target
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>rkd deploy run --target
 </span></code></pre></div>
 <ul>
 <li>Allows specifying the configured target for deployment</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>rkd deploy run --target &lt;test&gt; --module &lt;my_module&gt;
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>rkd deploy run --target &lt;test&gt; --module &lt;my_module&gt;
 </span></code></pre></div>
 <ul>
 <li>This command allows you to explicitly specify which module you want to deploy</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>rkd deploy validate
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>rkd deploy validate
 </span></code></pre></div>
 <ul>
 <li>Validates the modules before deployment</li>
@@ -1122,6 +1168,10 @@ failed on every call — the first through a method that did not exist, hidden b
 that reported success anyway, the second showing an empty <em>Validation errors</em> card for every
 project. Both now go through the same entry point as the CLI. On 3.14.2 and earlier, deploy from the
 terminal.</p>
+<p><strong><code>rkd deploy run</code> tells you through its exit code (3.23).</strong> It exits with <strong>1</strong> when the deploy
+fails or you answer no to the confirmation, with <strong>130</strong> when you stop it with <code>Ctrl-C</code> while it is deploying, and with 0
+only when it finished well. It used to exit 0 every time: if a script of yours calls it, a failure
+will now stop it.</p>
 </blockquote>
 <h3 id="what-a-deploy-does-now-step-by-step">What a deploy does now, step by step</h3>
 <blockquote>
@@ -1132,12 +1182,12 @@ backup copied the modules from your local source, so rolling back uploaded the v
 just failed.</p>
 </blockquote>
 <p>A run now goes through six steps, in this order:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Validating configuration...
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Validating modules...
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Checking connectivity...
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Creating backup...
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>Deploying modules...
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Executing post-deploy actions...
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Validating configuration...
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Validating modules...
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Checking connectivity...
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Creating backup...
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Deploying modules...
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Executing post-deploy actions...
 </span></code></pre></div>
 <p>A failure in any of the first three stops the deploy before the server is touched at all; the
 backup is the first step that writes there, and it writes only the copy it is taking. A failure
@@ -1177,12 +1227,12 @@ them.</p>
 </blockquote>
 <h3 id="what-has-been-deployed">What has been deployed</h3>
 <blockquote>
-<p><strong>New in 3.22.</strong> Every real deploy — modules, instances and database imports, from the CLI or the
-GUI — appends a line to <code>.rkd/history.jsonl</code>, and <code>rkd deploy history</code> reads it back.</p>
+<p><strong>New in 3.22.</strong> Every real deploy — modules, instances, database imports and, since 3.26, backups
+and restores, from the CLI or the GUI — appends a line to <code>.rkd/history.jsonl</code>, and <code>rkd deploy history</code> reads it back.</p>
 </blockquote>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>rkd deploy history                 # the last 20, newest first
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>rkd deploy history -n 0            # all of them
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>rkd deploy history -t production   # one target or environment
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rkd deploy history                 # the last 20, newest first
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>rkd deploy history -n 0            # all of them
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>rkd deploy history -t production   # one target or environment
 </span></code></pre></div>
 <p><img alt="rkd deploy history" src="../img/term-deploy-history.svg" /></p>
 <p>A dry run records nothing, and neither does answering <em>no</em> to the confirmation — that returns
@@ -1197,13 +1247,13 @@ shape could still get through. Treat them as files that know your hosts.</p>
 <h2 id="deployment-to-odoo-sh">Deployment to Odoo SH</h2>
 <p>To get started, the developer must have developer access to the Odoo SH environment and repository permissions in order to execute a deployment on an Odoo SH instance. For this reason, when creating the development environment, it is also essential to select the option to manage private repositories, as this will list the SSH keys connected to the developer’s GitHub repository.</p>
 <p>For this and all deployment scenarios, we will use the following command:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rkd deploy init
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>rkd deploy init
 </span></code></pre></div>
 <p>This command initializes the deployment configuration by guiding us step by step through the required parameters to later execute the application deployment.</p>
 <p><img alt="deploy-init" src="../img/deploy-init.png" /></p>
 <p>Let’s review the steps one by one:</p>
 <ul>
-<li>First, it informs us that a deployment configuration already exists and asks whether we want to overwrite it.</li>
+<li>If there are targets already, it lists them and keeps them: since 3.25 the wizard adds instead of overwriting. (The screenshots in this section are from an earlier version, which offered to overwrite.)</li>
 <li>Then, it asks whether we want to auto-detect the module(s) to deploy. If there is more than one module in the <em>addons/</em> directory, it is recommended to select "n" (No) and later specify the module using the <strong>--module <my_module></strong> option.</li>
 <li>Next, it asks for the directory where the module is located. By default, it suggests <em>addons</em>, so we enter <strong>addons</strong>.</li>
 <li>We indicate that we want to create a deployment target.</li>
@@ -1251,13 +1301,13 @@ shape could still get through. Treat them as files that know your hosts.</p>
 </blockquote>
 <p><img alt="deploy-view-config" src="../img/deploy-view-config.png" /></p>
 <h2 id="running-a-deployment-on-odoo-sh">Running a Deployment on Odoo SH</h2>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>rkd deploy run --help
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>rkd deploy run --help
 </span></code></pre></div>
 <p><img alt="deploy-run-help" src="../img/deploy-run-help.png" /></p>
 <ul>
 <li>This command displays the available options and flags to execute the deployment. It is recommended to explicitly define the target and module when managing more than one.</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>rkd deploy run --target &quot;my target&quot;
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>rkd deploy run --target &quot;my target&quot;
 </span></code></pre></div>
 <p><img alt="deploy-first-run" src="../img/deploy-first-run.png" /></p>
 <p><img alt="deploy-run-view" src="../img/deploy-run-view.png" /></p>
