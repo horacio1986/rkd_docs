@@ -71,7 +71,7 @@ De todos modos, no te preocupes, ya que normalmente no será necesario modificar
 | `.rkd/deploy.yaml` | Los destinos a los que `rkd deploy` empuja módulos (`vps` u `odoo-sh`). |
 | `.rkd/traefik.yaml` | La configuración del proxy inverso local que escribe `rkd traefik on`. |
 | `.rkd/secrets/` | Credenciales generadas — **nunca compartas este directorio.** |
-| `.rkd/history.jsonl` | Una línea por despliegue, despliegue de instancia e importación de base (3.22) — se lee con [`rkd deploy history`](deployment.md). |
+| `.rkd/history.jsonl` | Una línea por despliegue, despliegue de instancia e importación de base (3.22), y por respaldo y restauración (3.26) — se lee con [`rkd deploy history`](deployment.md). |
 | `.rkd/deploy.log` | La salida de esas corridas. La sección `logging` del `deploy.yaml` existía desde antes, pero hasta la 3.22 no había nada que escribiera este archivo. |
 
 Hay dos archivos en la raíz del proyecto que vale nombrar aparte:

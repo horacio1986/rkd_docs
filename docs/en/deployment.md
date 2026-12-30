@@ -29,11 +29,12 @@ Therefore, the Odoo developer must always create or clone the module they want t
 
 ## Deployment Commands:
 
-Five of the seven subcommands also exist as a top-level alias, which is what `rkd --help` lists:
+Five of the eight subcommands also exist as a top-level alias, which is what `rkd --help` lists:
 
 | Subcommand | Alias | What it does |
 |---|---|---|
-| `rkd deploy init [-f/--force]` | `rkd deploy-init` | Create `.rkd/deploy.yaml` through the wizard |
+| `rkd deploy init [-f/--force]` | `rkd deploy-init` | Add targets to `.rkd/deploy.yaml` through the wizard |
+| `rkd deploy remove -t NAME [-y/--yes]` | — | Remove a target and its saved password |
 | `rkd deploy config [-e/--edit]` | `rkd deploy-config` | Show the configuration, or open it in your editor |
 | `rkd deploy targets` | — | List the configured targets with their status |
 | `rkd deploy list-modules [-p PATH] [-a/--all]` | `rkd deploy-list` | List the modules found under `addons/` |
@@ -56,6 +57,27 @@ rkd deploy init
 ~~~
 
 * Command to start the deployment configuration process
+
+### Several targets: staging and production
+
+> **New in 3.25.** `rkd deploy init` **adds** targets, it no longer offers to overwrite the file.
+> Running it again with `production` already configured shows what is there, proposes `staging` and
+> leaves `production` as it was.
+
+~~~
+rkd deploy init                          # add another target
+rkd deploy run -t staging -m my_module   # try it there
+rkd deploy run -t production -m my_module
+rkd deploy remove -t staging             # remove it
+~~~
+
+- Typing a name that already exists asks `Reconfigure it?`, which defaults to no.
+- Names take letters, digits, `-` and `_`.
+- `rkd deploy init --force` starts over: **it discards every previous target**.
+- `remove` touches neither the server nor the history, and refuses to remove the last target left.
+- The file is rewritten whole, so comments you added by hand are lost.
+
+The same is available on the GUI's [Deploy](gui.md#deploy) tab, for VPS targets with an SSH key.
 
 ~~~
 rkd deploy list-modules
@@ -113,6 +135,11 @@ rkd deploy validate
 > that reported success anyway, the second showing an empty *Validation errors* card for every
 > project. Both now go through the same entry point as the CLI. On 3.14.2 and earlier, deploy from the
 > terminal.
+
+> **`rkd deploy run` tells you through its exit code (3.23).** It exits with **1** when the deploy
+> fails or you answer no to the confirmation, with **130** when you stop it with `Ctrl-C` while it is deploying, and with 0
+> only when it finished well. It used to exit 0 every time: if a script of yours calls it, a failure
+> will now stop it.
 
 ### What a deploy does now, step by step
 
@@ -173,8 +200,8 @@ checked when the backup is enabled, so `--skip-backup` skips them too.
 
 ### What has been deployed
 
-> **New in 3.22.** Every real deploy — modules, instances and database imports, from the CLI or the
-> GUI — appends a line to `.rkd/history.jsonl`, and `rkd deploy history` reads it back.
+> **New in 3.22.** Every real deploy — modules, instances, database imports and, since 3.26, backups
+> and restores, from the CLI or the GUI — appends a line to `.rkd/history.jsonl`, and `rkd deploy history` reads it back.
 
 ~~~
 rkd deploy history                 # the last 20, newest first
@@ -212,7 +239,7 @@ This command initializes the deployment configuration by guiding us step by step
 
 Let’s review the steps one by one:
 
-* First, it informs us that a deployment configuration already exists and asks whether we want to overwrite it.
+* If there are targets already, it lists them and keeps them: since 3.25 the wizard adds instead of overwriting. (The screenshots in this section are from an earlier version, which offered to overwrite.)
 * Then, it asks whether we want to auto-detect the module(s) to deploy. If there is more than one module in the *addons/* directory, it is recommended to select "n" (No) and later specify the module using the **--module <my_module>** option.
 * Next, it asks for the directory where the module is located. By default, it suggests *addons*, so we enter **addons**.
 * We indicate that we want to create a deployment target.

@@ -1,19 +1,15 @@
 # Interfaz Gráfica (GUI)
 
-**Rocketdoo** incluye una Interfaz Gráfica web que te permite gestionar todo tu entorno de
+**Rocketdoo** incluye una Interfaz Gráfica web que te permite gestionar todos tus entornos de
 desarrollo Odoo desde el navegador — sin escribir comandos Docker.
 
-> **Rediseñada en la 3.5, afilada hasta la 3.14.** Una barra superior fija que siempre dice en qué
-> proyecto estás, navegación lateral agrupada, una pantalla **Proyectos**, un tema claro que cumple
-> contraste WCAG AA, y un selector español/inglés. Desde entonces: un selector de base de origen en
-> **Instancias** (3.14), los puertos reales de Mailpit en **Servicios** (3.9.1), un selector de claves
-> SSH y la cronología del propio deployer en **Despliegue** (3.14.2 y 3.14.3), y una interfaz que ya
-> no se congela mientras Docker trabaja (3.14.3). Además, desde la 3.4 la API exige un token de
-> sesión — mirá [El token de sesión](#el-token-de-sesion), porque cambia la forma de abrir la GUI.
+> **Rediseñada en la 3.24.** Dejó de ser el panel de un solo proyecto y pasó a ser un tablero de
+> todos: una pantalla de inicio con una tarjeta por entorno, un asistente para crear uno nuevo, y
+> cada proyecto en su propia vista con nueve pestañas. Desaparecieron la barra lateral y la idea de
+> "proyecto activo". La 3.25 sumó agregar y eliminar destinos en **Despliegue**, y la 3.26 la salud,
+> los logs y los respaldos en **Instancias**.
 
 ## Iniciar la GUI
-
-Lanzá la GUI desde el directorio de tu proyecto:
 
 ~~~
 rkd gui
@@ -37,15 +33,19 @@ Presioná `Ctrl+C` en la terminal para detener el servidor.
 | `--port` | Puerto en el que corre el servidor de la GUI | `8070` |
 | `--host` | Dirección de host a usar | `127.0.0.1` |
 | `--open` | Abrir el navegador automáticamente en esa URL exacta | `false` |
-| `--cwd` | Directorio del proyecto (si es distinto al actual) | directorio actual |
+| `--cwd` | El proyecto que se abre primero | directorio actual |
 
 **Ejemplos:**
 
 ~~~
 rkd gui --port 9090               # Puerto personalizado
 rkd gui --open                    # Abre el navegador en la URL con el token
-rkd gui --cwd /ruta/al/proyecto   # Directorio de proyecto específico
+rkd gui --cwd /ruta/al/proyecto   # Abrir en ese proyecto
 ~~~
+
+> **No hace falta estar parado en un proyecto.** Desde la 3.24 podés lanzar `rkd gui` en cualquier
+> carpeta y llegar a tus entornos desde el inicio. Si la lanzás adentro de un proyecto, se abre
+> directamente en él.
 
 ### El token de sesión
 
@@ -53,13 +53,12 @@ Cada `rkd gui` genera un token nuevo que vive solo en la memoria del servidor. L
 `/ws/*`) rechaza cualquier pedido que no lo lleve: `401` por HTTP, y en WebSocket cierra la
 conexión. Tres consecuencias que conviene saber:
 
-- **Entrar a `http://localhost:8070` a secas ya no te da una GUI funcionando.** La página en sí
-  carga — `/`, `/health` y el SPA están exentos —, pero se rechaza todo pedido de datos, así que
-  muestra *Se requiere un token de sesión* en vez de fallar en silencio. Usá la URL impresa, o
-  `--open`. **Desde la 3.8 ese aviso no es un callejón sin salida**: trae un campo para pegar el
-  token y un botón **Usar token**, que es lo que te hace falta cuando el aviso de puertos de VSCode
-  te manda a la dirección pelada. La pestaña del navegador recuerda el último token que funcionó,
-  mientras siga abierta.
+- **Entrar a `http://localhost:8070` a secas no te da una GUI funcionando.** La página en sí carga,
+  pero se rechaza todo pedido de datos, así que muestra *Se requiere un token de sesión*. Usá la URL
+  impresa, o `--open`. El aviso no es un callejón sin salida: trae un campo para pegar el token y un
+  botón **Usar token**, que es lo que te hace falta cuando el aviso de puertos de VSCode te manda a la
+  dirección pelada. La pestaña del navegador recuerda el último token que funcionó, mientras siga
+  abierta.
 - **Reiniciar `rkd gui` invalida el token anterior.** Las pestañas viejas dejan de funcionar: abrí
   la URL nueva.
 - El token viaja como parámetro de la URL, así que puede quedar en el historial del navegador. El
@@ -68,208 +67,199 @@ conexión. Tres consecuencias que conviene saber:
 
 ---
 
-## Recorrido de la interfaz
+## Inicio: todos tus proyectos
 
-![Panel de la GUI](../img/gui-dashboard-es.png)
+![Inicio, con una tarjeta por proyecto](../img/gui-projects-es.png)
 
-Hay tres partes siempre en pantalla:
+Una tarjeta por cada proyecto Rocketdoo que hay en las **carpetas escaneadas**:
 
-- **La barra superior** dice cuál es el proyecto activo y muestra una pastilla con cuántos
-  contenedores están corriendo (`3 de 3 activos`), además de **Abrir Odoo** y los botones de idioma
-  y tema. La ruta completa del proyecto está en el tooltip del nombre.
-- **La barra lateral** agrupa las diez pantallas en **Proyecto** (Proyectos, Panel, Configuración),
-  **Entorno** (Contenedores, Módulos, Instancias, Servicios) y **Publicar** (Despliegue,
-  Empaquetar), con un contador al lado de Contenedores, Módulos e Instancias. Ayuda queda aparte, al
-  pie. La pastilla **Directorio de trabajo** es además el atajo de vuelta a Proyectos.
-- **El área principal** muestra la pantalla que elegiste.
+- **El estado**: en ejecución, *parcial* —algunos servicios sí y otros no—, detenido, o *Docker no
+  disponible*, que no es lo mismo que detenido.
+- Versión de Odoo, edición, PostgreSQL y puerto, y el resultado del último deploy si hubo uno.
+- **Iniciar / Detener**, **Abrir Odoo** cuando está corriendo, y **Entrar →** para ir al proyecto.
 
-### Idioma y tema
+Arriba, un buscador por nombre o ruta y los filtros *Todos*, *Corriendo* y *Detenidos*. **Escanear
+carpeta…** suma otra ubicación, y las que agregaste se quitan con su cruz: eso las saca de la
+lista, no borra nada del disco. El navegador recuerda tus carpetas.
 
-Dos botones en la barra superior:
+> Un proyecto es una carpeta con un `Dockerfile` y un `docker-compose.yaml` juntos.
 
-- **ES / EN** cambia toda la interfaz entre español e inglés. Sin una elección guardada, arranca
-  según el idioma del navegador. Lo que la GUI sólo reproduce queda intacto a propósito en cualquier
-  idioma: los logs de Docker, los nombres y versiones de los addons, los nombres de contenedor e
-  imagen, y el estado crudo de `docker compose ps` (`Up 3 hours`).
-- **El botón de sol/luna** cambia entre el tema claro y el oscuro. Sin una elección guardada, sigue
-  al de tu sistema operativo; una vez que lo tocás, tu elección persiste entre reinicios. Las
-  capturas de esta página usan el tema oscuro.
+### Crear un proyecto
+
+![El asistente, en el paso de perfiles](../img/gui-setup-es.png)
+
+La tarjeta **Nuevo proyecto** abre un asistente de cuatro pasos:
+
+| Paso | Qué elegís |
+|---|---|
+| **Ubicación** | La carpeta que lo va a contener y el nombre del proyecto |
+| **Perfil** | Uno de los doce [golden paths](command.md#golden-paths-rkd-profiles), de Odoo 15 a 20 en Community y Enterprise, o **Personalizado** para elegir versión, edición y PostgreSQL. Los que construye CI llevan la marca *probado en CI* |
+| **Opciones** | Los puertos de Odoo y de depuración —verificados en el momento, con un botón **Sugerir**—, la master password, la política de reinicio y la clave SSH |
+| **Resumen** | Qué se va a crear, y dónde, antes de crearlo |
+
+Personalizado sólo ofrece las versiones de PostgreSQL que esa versión de Odoo acepta. **Si algo falla
+a mitad de camino, el asistente nombra la carpeta que quedó creada**: no borra nada por su cuenta.
+
+### Abrir un entorno compartido
+
+**Abrir ZIP compartido** toma la ruta absoluta de un ZIP de [`rkd
+pack`](command.md#compartir-entornos), lo extrae en una carpeta nueva y muestra qué va a pasar antes
+de restaurar: si hay que reasignar un puerto, y si la copia se renombra porque el nombre de proyecto
+ya está en uso. Podés no restaurar la base o reconstruir la imagen.
 
 ---
 
-## Las pantallas
+## La vista de un proyecto
 
-### Proyectos
+![Un proyecto, en la pestaña Resumen](../img/gui-dashboard-es.png)
 
-![Pantalla Proyectos](../img/gui-projects-es.png)
+La cabecera queda fija arriba de las nueve pestañas: nombre, estado, versión, puerto, y las acciones
+**Iniciar** o **Detener**, **Reiniciar**, **Reconstruir** y **Abrir Odoo**. La salida de cada acción
+aparece en vivo en una terminal, ahí mismo.
 
-Encontrá proyectos Rocketdoo y moverte entre ellos sin reiniciar el servidor.
+> **Reconstruir** es `rkd build --rebuild`: construye la imagen *y* recrea los contenedores con ella.
+> Iniciar, reiniciar y reconstruir sincronizan primero el `addons_path`, igual que la CLI.
 
-- **Directorio de proyecto activo** — sobre el que actúan todas las demás pantallas; **Cambiar**
-  elige otro.
-- **Crear nuevo proyecto** — crea un directorio y te lleva directo a Configuración.
-- **Descubrir proyectos** — escanea una carpeta recursivamente y lista cada proyecto Rocketdoo que
-  encuentra, con su cantidad de contenedores y un botón **Abrir proyecto** — el que ya estás usando
-  dice *Actualmente activo* en su lugar.
+> **Cerrar una terminal no cancela lo que está corriendo (3.24).** Podés cambiar de pestaña, volver
+> al inicio o cerrar el navegador: el build, la actualización o el despliegue terminan igual. No hay
+> botón de cancelar, a propósito — cortar una restauración por la mitad deja un entorno sin base.
 
-### Panel
+### Resumen
 
-![Pantalla Panel](../img/gui-dashboard-es.png)
-
-El proyecto de un vistazo: versión de Odoo, edición, versión de PostgreSQL, puerto web y Gitman como
-pastillas compactas, después la tabla de servicios, y después las acciones rápidas (**Iniciar
-todo**, **Reiniciar**, **Detener**, **Construir**, **Reconstruir**, **Bajar entorno**).
-
-> **Construir y Reconstruir no son lo mismo (3.17).** **Construir** sólo construye la imagen — los
-> contenedores que están corriendo siguen sirviendo la anterior. **Reconstruir** es
-> `docker compose up -d --build`: construye la imagen *y* recrea los contenedores con ella, que es lo
-> que hace `rkd build --rebuild` desde la terminal. Hasta la 3.17 la pantalla ofrecía un solo botón,
-> corría un `docker compose build` pelado, e informaba `build completed` mientras Odoo seguía
-> sirviendo la imagen vieja.
->
-> Los dos muestran ahora su salida en vivo, y una **Actualización** de módulo y una **Reconstrucción**
-> se niegan a correr a la vez: cada una te dice que la otra está en curso en vez de interrumpirla.
-> Iniciar, reiniciar o reconstruir desde acá sincroniza primero el `addons_path`, igual que la CLI.
-
-La pantalla muestra una sola acción de relleno según el estado: **Abrir Odoo** en la barra superior
-si el contenedor de Odoo está corriendo, **Iniciar todo** en la pantalla misma si no lo está.
-
-### Configuración
-
-![Pantalla Configuración](../img/gui-setup-es.png)
-
-El asistente de `rkd scaffold` y `rkd init`, desde el navegador: tipo de plantilla, nombre del
-proyecto, versión de Odoo, edición, versión de PostgreSQL, política de reinicio, puertos de Odoo y
-de depuración de VSCode, master password, repos privados por SSH y repos de Gitman. Dos botones
-ejecutan los pasos — **Ejecutar Scaffold (rkd scaffold)** e **Inicializar proyecto (rkd init)**.
-
-> **Este formulario llega hasta Odoo 19.** La lista de versiones de la GUI es fija y todavía no
-> ofrece Odoo 20, que la CLI soporta desde la 3.7. Para crear un proyecto Odoo 20 usá la terminal
-> —`rkd init --profile odoo20-ce`— y después administralo desde la GUI como siempre. Todo lo demás de
-> esta pantalla se comporta igual que el asistente de la CLI.
+Los servicios que tu `docker-compose.yaml` declara contra los que están corriendo, el último
+resultado de cada destino y entorno de despliegue, y los accesos: la URL de Odoo, el puerto de
+depuración, las bases y Mailpit.
 
 ### Contenedores
 
-![Pantalla Contenedores](../img/gui-containers-es.png)
+![Pestaña Contenedores](../img/gui-containers-es.png)
 
-La misma tabla de servicios del Panel. Cada fila tiene sus propios botones de iniciar, detener,
-reiniciar y logs; los logs se transmiten en vivo por WebSocket.
+Cada servicio con sus botones de iniciar, detener, reiniciar y logs en vivo. Para el proyecto entero:
 
-> A anchos angostos (alrededor de 1100px) la tabla necesita scroll horizontal para llegar a la
-> columna de Acciones.
+- **Actualizar imágenes** — `docker compose pull`.
+- **Bajar entorno** — detiene y elimina los contenedores. Los datos se conservan.
+- **Bajar y borrar volúmenes** — **borra la base local y el filestore, sin vuelta atrás.** Por eso
+  te hace escribir el nombre del proyecto.
 
 ### Módulos
 
-![Pantalla Módulos](../img/gui-modules-es.png)
+![Pestaña Módulos](../img/gui-modules-es.png)
 
-Todo lo de los addons en una pantalla:
+- **Addons locales** — los módulos instalables bajo `addons/` (**Mostrar todos** suma el resto), también los de subdirectorios como
+  `oca/web_responsive`, con su versión, si es instalable y **si está instalado en la base** que
+  elijas en el selector **BD**. **Actualizar** corre `odoo -u` sobre ese módulo con el log en vivo.
+- **Repositorios externos (Gitman)** — agregá, editá o quitá repositorios de `gitman.yaml`. Guardar
+  sincroniza además el `addons_path` y repara un `Dockerfile` que no instala gitman; después falta
+  **Reconstruir**. Ver [Repos de terceros](command.md#repos-de-terceros-rkd-gitman).
 
-- **Addons locales** — cada módulo bajo `addons/`, con su ruta, versión, si es instalable y,
-  eligiendo una base en el selector **BD**, **si está instalado en esa base**. El botón
-  **Actualizar** por módulo ejecuta la actualización con log en vivo.
-- También encuentra los módulos anidados: `oca/web_responsive` en la captura vive en un
-  subdirectorio, y desde la 3.5 Rocketdoo agrega ese subdirectorio al `addons_path` de Odoo para que
-  sea realmente alcanzable.
-- **Repositorios externos (Gitman)** — leé y editá `gitman.yaml` y disparás el rebuild de Docker,
-  ahora con log en vivo en vez de un pedido mudo.
-
-> **Guardar acá hace todo el trabajo desde la 3.17.** Escribe `gitman.yaml`, sincroniza el bloque de
-> Gitman del `addons_path` —agregando lo que clona y sacando lo que ya no está— y repara un
-> `Dockerfile` que no corre `gitman install`, informando qué cambió. Hasta la 3.17 escribía el
-> archivo y nada más, así que el repositorio se clonaba y Odoo no lo veía nunca. Si el `Dockerfile`
-> fue editado a mano te lo dice en vez de adivinar, y te nombra las dos líneas que faltan. Ver
-> [Repos de terceros](command.md#repos-de-terceros-rkd-gitman).
-
-### Instancias
-
-![Pantalla Instancias](../img/gui-instances-es.png)
-
-Una tarjeta por entorno configurado en `.rkd/instance.yaml` (stage, prod) con host, dominio, versión
-de Odoo, tipo de despliegue y ruta remota, más **Desplegar** y la casilla **Simulación (dry run)**.
-
-> **Los parámetros de rendimiento no están en esta pantalla.** Los workers y los límites de memoria
-> y de tiempo viven bajo `resources` en `.rkd/instance.yaml`; se configuran con `rkd instance init` o
-> editando el archivo. Desde la 3.15, guardar un entorno acá conserva el bloque `resources` existente
-> en vez de borrarlo. Ver [Afinar Odoo por entorno](command.md#afinar-odoo-por-entorno).
-
-> **Nuevo en la 3.18.** Cada tarjeta lleva además una fila de importación: un selector que ofrece
-> **Desde &lt;entorno&gt;** —el otro entorno del mismo servidor— o **Un archivo**, que descubre un
-> campo para la ruta absoluta de un zip de Odoo, un `.dump` o un `.sql`, y al lado un botón
-> **Importar base**. Es [`rkd instance import-db`](command.md#importar-una-base-a-un-entorno) desde el
-> navegador, con la salida en vivo en una terminal debajo de las tarjetas. Confirmar es escribir el
-> nombre del entorno, y **la casilla Simulación (dry run) que ya tenía la tarjeta gobierna también la
-> importación**: tildada, corre el pre-flight, no cambia nada y no pregunta nada.
->
-> **Desde la 3.18.1** la terminal va debajo de las tarjetas en vez de adentro de una, la página
-> pregunta antes de que salgas o recargues con una importación en curso —el cartel es del navegador,
-> no de Rocketdoo, y no aparece en una simulación ni cuando simplemente cambiás de pantalla dentro de
-> la GUI— y el campo del archivo acepta una ruta de Windows pegada del Explorador,
-> `C:\Users\yo\db.zip`, comillas incluidas, traduciéndola a su equivalente en WSL. Esa traducción
-> es de la GUI y sólo tiene sentido bajo WSL: `rkd instance import-db --file` en la línea de comandos
-> quiere una ruta que entienda su propia shell.
->
-> **En la 3.18.0, actualizá antes de usar esto.** La terminal vivía adentro de la tarjeta del
-> entorno, y terminar una importación recargaba la lista de tarjetas — lo que remontaba la terminal,
-> reabría su socket y, como la GUI llama a la CLI con `--yes`, lanzaba la importación de nuevo. No
-> hacía falta que tocaras nada: **cada importación que terminaba se relanzaba sola**, una y otra vez,
-> y cada corrida volvía a reemplazar la base del destino. Una segunda importación *mientras* había
-> una en curso ya la rechazaba el servidor; el bucle era lo que pasaba después de cada una. Sacar la
-> terminal de la tarjeta, abajo de la grilla, es lo que lo arregló.
-
-> **Un entorno cuya contraseña vive en una variable de entorno necesita que la exportes antes de
-> arrancar `rkd gui`.** Si no, la importación se rechaza antes de lanzar nada.
-
-> **Nuevo en la 3.14.** Cada tarjeta lleva además un selector **Base de datos de origen**: `Ninguna —
-> base nueva de cero (recomendado)`, o alguna de tus bases locales para restaurar en ese entorno.
-> Elegir una la guarda en el acto; la confirmación llega después, al apretar **Desplegar**, como un
-> cartel que te hace escribir el nombre del entorno. **Tildar Simulación (dry run) saltea ese
-> cartel**, porque una simulación no restaura nada. Los avisos que levanta el pre-flight vuelven como
-> notificaciones en esta pantalla. Ver
-> [Sembrar un entorno con una base local](command.md#sembrar-un-entorno-con-una-base-local).
+> Una actualización de módulo y una reconstrucción no corren a la vez: la segunda te avisa que la
+> primera está en curso.
 
 ### Servicios
 
-![Pantalla Servicios](../img/gui-services-es.png)
+![Pestaña Servicios](../img/gui-services-es.png)
 
-Los servicios locales opcionales, juntos:
+- **Mailpit** — el interruptor, los puertos realmente publicados y el botón para abrirlo. Con dos o
+  más bases te pide elegir en cuál escribir el servidor de correo, y te avisa si otro servidor activo
+  puede ganarle.
+- **Traefik** — el proxy inverso local: modo, dominio y habilitar o deshabilitar. En modo local
+  muestra además qué línea agregar al archivo `hosts`, y bajo WSL también la de Windows.
 
-- **Mailpit** — el interruptor lo activa o desactiva, y la tarjeta informa el estado del servicio, el
-  contenedor, el puerto SMTP y el de la interfaz web, con un botón para abrirla. **Desde la 3.9.1 esos
-  son los puertos realmente publicados**, no un `1025`/`8025` hardcodeado, y el link para abrir
-  aparece sólo cuando hay algo que abrir.
-- **Traefik** — el modo actual y si existe el archivo de override, con un selector de modo (local
-  HTTP / producción HTTPS), el dominio y **Habilitar Traefik**.
+### Instancias
+
+![Pestaña Instancias](../img/gui-instances-es.png)
+
+Una tarjeta por entorno de `.rkd/instance.yaml`. **Agregar stage** y **Agregar prod** abren el
+formulario para crearlo, y **Editar** cambia sólo los campos que toques.
+
+- **Desplegar**, con la casilla **Simulación (dry run)**. En `prod`, o si el entorno se va a sembrar
+  con una base local, hay que escribir el nombre del entorno para confirmar.
+- **Base de datos de origen** — con qué base local arranca un entorno nuevo. Ver [Sembrar un entorno
+  con una base local](command.md#sembrar-un-entorno-con-una-base-local).
+- **Importar base** — desde el otro entorno del mismo servidor o desde un archivo. Ver [Importar una
+  base](command.md#importar-una-base-a-un-entorno).
+- **Instalar Traefik en el VPS**, en los entornos Docker.
+
+> **Nuevo en la 3.26.** **Salud** revisa el entorno desplegado sin tocarlo, **Logs** muestra las
+> últimas 200 líneas de Odoo o de PostgreSQL (para seguirlas en vivo, `rkd instance logs -f`), **Respaldar** guarda la base y el filestore en el VPS, y la
+> casilla **Respaldar antes de importar** guarda la base que se va a reemplazar sin borrar respaldos anteriores.
+> **Restaurar un respaldo se hace sólo desde la terminal**, a propósito: ver [Respaldar y
+> restaurar](command.md#respaldar-y-restaurar).
+
+![Salud de una instancia, con la salida en vivo](../img/gui-health-es.png)
+
+> **Lo que se importa trae sus usuarios.** Después de importar prod sobre stage, a stage se entra con
+> las credenciales de prod.
+
+> **Un entorno cuya contraseña vive en una variable de entorno necesita que la exportes antes de
+> arrancar `rkd gui`.** Si no, la operación se rechaza antes de lanzar nada.
+
+> **Los parámetros de rendimiento no están en esta pantalla.** Los workers y los límites viven bajo
+> `resources` en `.rkd/instance.yaml`; guardar desde la GUI los conserva. Ver [Afinar Odoo por
+> entorno](command.md#afinar-odoo-por-entorno).
+
+El campo del archivo acepta una ruta de Windows pegada del Explorador (`C:\Users\yo\db.zip`) y la
+traduce a su equivalente en WSL.
 
 ### Despliegue
 
-![Pantalla Despliegue](../img/gui-deploy-es.png)
+![Pestaña Despliegue](../img/gui-deploy-es.png)
 
-Desplegá módulos a los targets configurados en `.rkd/deploy.yaml`: una tarjeta por destino, cada una
-con **Desplegar** y **Simulación (dry run)**, más **Validar módulos** arriba — el equivalente en la
-GUI de `rkd deploy run`. Cuando todavía no hay `deploy.yaml`, la pantalla muestra en cambio un
-formulario **Crear configuración de despliegue**, que elige la **clave SSH de una lista con las claves
-de `~/.ssh/`** (3.14.2) en vez de pedirte que tipees una ruta.
+Una tarjeta por destino de `.rkd/deploy.yaml` para llevar **módulos** a un Odoo que ya existe:
 
-> **Arreglado en la 3.14.3.** Los dos botones fallaban siempre: `Desplegar` llamaba a un método que no
-> existía y un `except` ancho convertía la falla en un `200` optimista, y `Validar módulos` mostraba
-> una tarjeta roja de *Validation errors* con la lista vacía para todo proyecto, incluido uno sin un
-> solo error. Ahora el despliegue pasa por el mismo punto de entrada que la CLI —validación, backup,
-> chequeo previo y rollback— y el panel muestra la cronología del propio deployer debajo del
-> veredicto.
+- **Desplegar** manda todos los módulos instalables, o los que marques en **Elegir módulos**.
+- **Simulación (dry run)** revisa la configuración del destino y que exista la clave SSH, **sin
+  conectarse** al servidor. No mira los módulos: para eso está **Validar módulos**.
+- **Omitir el backup previo** y **Omitir la validación** son por corrida.
+- **Validar módulos** revisa los de `addons/` sin desplegar.
 
-### Empaquetar
+> **Nuevo en la 3.25.** **Agregar destino** suma un VPS sin tocar los que ya tenés —por ejemplo
+> `staging` al lado de `production`— y **Eliminar** lo quita junto con su contraseña guardada, si la
+> hay. Ninguno de los dos toca el servidor, y el único destino que queda no se puede eliminar. Odoo.sh
+> y la autenticación por contraseña se configuran con [`rkd deploy init`](deployment.md).
 
-![Pantalla Empaquetar](../img/gui-pack-es.png)
+### Historial
 
-Empaquetá el entorno para compartirlo (**Empaquetar (rkd pack)**) eligiendo si incluís el backup de la base, la
-ruta de salida y el nombre de la base, o restaurá uno que te pasaron con **Configurar y desempaquetar**.
+![Pestaña Historial](../img/gui-history-es.png)
 
-### Ayuda
+Lo mismo que [`rkd deploy history`](deployment.md#que-se-desplego): despliegues de módulos y de
+instancias, importaciones, respaldos y restauraciones, con filtro por destino. Los fallidos también
+figuran.
+
+### Compartir
+
+![Pestaña Compartir](../img/gui-pack-es.png)
+
+`rkd pack` desde el navegador: el proyecto con su base y su filestore en un ZIP. Con más de una base
+te pide elegir cuál.
+
+### Configuración
+
+![Pestaña Configuración](../img/gui-settings-es.png)
+
+Los datos del proyecto y la tarjeta de **CI**: genera el workflow de GitHub Actions, prepara el build
+y lista los módulos que el CI instalaría. Ver [Integración
+Continua](command.md#integracion-continua-rkd-ci).
+
+---
+
+## Ayuda
 
 ![Pantalla Ayuda](../img/gui-help-es.png)
 
-Una referencia de cada función de la GUI al lado de su equivalente en la CLI, para que pasar de una
-a la otra sea buscar un dato y no adivinarlo.
+Qué hace cada pantalla con su comando equivalente, y una referencia con buscador de los
+comandos (salvo `del`, `pause` y `gui`). La referencia se genera desde la propia CLI que tenés instalada, así que siempre corresponde
+a tu versión.
+
+## Idioma y tema
+
+Dos botones en la barra superior:
+
+- **ES / EN** cambia toda la interfaz. Sin una elección guardada, arranca según el idioma del
+  navegador. Lo que la GUI sólo reproduce queda intacto a propósito: los logs, los nombres de addons
+  y contenedores, y la referencia de comandos, que está en inglés igual que `rkd --help`.
+- **El botón de sol/luna** cambia entre el tema claro y el oscuro. Sin una elección guardada sigue al
+  de tu sistema operativo. Las capturas de esta página usan el oscuro.
 
 ---
 
@@ -277,16 +267,11 @@ a la otra sea buscar un dato y no adivinarlo.
 
 - La GUI maneja tu Docker local a través de la CLI — Docker tiene que estar corriendo para que las
   acciones sobre contenedores funcionen.
-- El streaming de logs usa WebSockets; mantené la pestaña abierta mientras seguís los logs.
-- No hace falta acceso a internet: todo corre localmente.
-- Los cambios hechos desde la GUI (Mailpit, Traefik, Gitman) quedan escritos en los archivos de tu
-  proyecto en el momento (`docker-compose.yaml`, `odoo.conf`, `gitman.yaml`, `Dockerfile`,
-  `.rkd/traefik.yaml`). Para Gitman y el `odoo.conf`, eso recién es cierto desde la 3.17.
-- **Desde la 3.2** la API sólo acepta pedidos del navegador que vengan del propio origen de la GUI —
-  el host y el puerto en los que arrancó, así que `--port` y `--host` siguen funcionando. Las
-  versiones anteriores aceptaban cualquier origen: mientras `rkd gui` estaba corriendo, cualquier
-  página que visitaras podía listar tu sistema de archivos y detener tus contenedores. Atarse a
-  `127.0.0.1` nunca protegió de eso, porque el pedido sale de tu propio navegador. Si usás la GUI,
-  actualizá.
+- No hace falta acceso a internet para usar la interfaz: todo corre localmente.
+- Los cambios hechos desde la GUI quedan escritos en los archivos de tu proyecto en el momento
+  (`docker-compose.yaml`, `odoo.conf`, `gitman.yaml`, `Dockerfile`, `.rkd/`), así que podés alternar
+  con la terminal cuando quieras.
+- La API sólo acepta pedidos del navegador que vengan del propio origen de la GUI, y sólo opera sobre
+  proyectos que ella misma encontró o creó.
 - **`rkd gui --host 0.0.0.0` no es la configuración recomendada.** Expuesta así, el token pasa a ser
   la única barrera real y viaja sin cifrar por HTTP plano.

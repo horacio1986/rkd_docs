@@ -71,7 +71,7 @@ However, do not worry, as you typically will not need to modify this file manual
 | `.rkd/deploy.yaml` | The targets `rkd deploy` pushes modules to (`vps` or `odoo-sh`). |
 | `.rkd/traefik.yaml` | The local reverse proxy configuration written by `rkd traefik on`. |
 | `.rkd/secrets/` | Generated credentials — **never share this directory.** |
-| `.rkd/history.jsonl` | One line per deploy, instance deploy and database import (3.22) — read it with [`rkd deploy history`](deployment.md). |
+| `.rkd/history.jsonl` | One line per deploy, instance deploy and database import (3.22), and per backup and restore (3.26) — read it with [`rkd deploy history`](deployment.md). |
 | `.rkd/deploy.log` | The output of those runs. The `logging` section of `deploy.yaml` existed before, but nothing wrote this file until 3.22. |
 
 Two files in the project root are worth naming on their own:

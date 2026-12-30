@@ -1,6 +1,6 @@
 # Welcome to RKD as ROCKETDOO!
 
-> **Version 3.22** of ROCKETDOO — a deploy history you can read back, a `rkd status` that compares what is declared against what is there, and a deploy that finally validates, backs up and rolls back for real — on top of importing a database into a deployed environment, the project's `requirements.txt`, Gitman that reaches Odoo and Odoo 20.
+> **Version 3.26** of ROCKETDOO — run what you deployed: health, logs and backups of an instance without opening an SSH session — on top of a redesigned GUI holding all your projects, deploys to staging and production from the same `deploy.yaml`, and Odoo 20.
 
 ![rocketdoo-welcome](../img/rkd-v3.png)
 
@@ -10,6 +10,60 @@ Rocketdoo is a Python-based framework designed to provide a fast and efficient d
 
 With Rocketdoo, you can deploy one or several environments for Odoo development in just a few simple steps.
 It allows you to create new modules or features for both the Enterprise and Community editions.
+
+## What's New in 3.23 to 3.26
+
+### 🩺 Health, logs and backups of a deployed instance
+
+> **New in 3.26.** What comes after the deploy, without opening an SSH session.
+
+~~~
+rkd instance health --env prod          # does it work? exits 1 when it does not
+rkd instance logs --env prod -f         # what Odoo is saying
+rkd instance backup create --env prod   # database and filestore, on the VPS
+rkd instance status --remote            # every environment at a glance
+~~~
+
+![rkd instance health](../img/term-instance-health.svg)
+
+`rkd instance import-db --backup` backs up the database it is about to replace and, if the import
+fails, prints the command to go back. Health, logs and backups are in the GUI too.
+
+> **If you import databases into `stage`, upgrade.** On earlier versions, a connection lost at the
+> wrong moment could leave staging running on production's data without neutralizing it — its mail
+> and scheduled actions active.
+
+>>> [Health and logs](command.md#health-and-logs-of-an-instance) · [Backing up and restoring](command.md#backing-up-and-restoring)
+
+### 🎯 Deploy modules to staging and to production
+
+> **New in 3.25.** `rkd deploy init` adds targets instead of overwriting the file, and `rkd deploy
+> remove` takes them out. Also from the GUI's **Deploy** tab.
+
+>>> [Several targets](deployment.md#several-targets-staging-and-production)
+
+### 🖥️ One GUI for all your projects
+
+> **Redesigned in 3.24.** One card per environment with its state, a wizard to create a new one — up to
+> Odoo 20 — and each project in its own view, with nine tabs.
+
+![The GUI's home, with one card per project](../img/gui-projects-en.png)
+
+Deploys run with live output, there is a history with filters, and the help is generated from the CLI
+itself. Closing a terminal or the browser no longer cuts off what was running.
+
+>>> [The full tour, with screenshots](gui.md)
+
+### 🚦 `rkd deploy run` fails when it fails
+
+> **Behaviour change in 3.23.** It exits with 1 when the deploy fails and with 130 when you cancel it;
+> it used to exit 0 every time. If a script of yours calls it, a failure will now stop it.
+
+### 🦋 The chain of hidden commands goes on
+
+`rkd snoopy` is no longer the end: its hint leads to two more, the last one dedicated to Grace Hopper.
+
+---
 
 ## What's New in 3.19 to 3.22
 
@@ -153,7 +207,7 @@ exactly like a leftover.
 > **New in 3.17.** The Dashboard's one build button ran a plain `docker compose build` and reported
 > `build completed` while Odoo went on serving the previous image.
 
-![The Dashboard, with Build and Rebuild side by side](../img/gui-dashboard-en.png)
+*(The GUI redesigned in 3.24 keeps only **Rebuild**, on the project header.)*
 
 **Build** builds the image; **Rebuild** builds it and recreates the containers, which is what
 `rkd build --rebuild` does. Both stream their output live now, a module update and a rebuild refuse
@@ -286,8 +340,7 @@ against 13 for Odoo 19 and 12 all the way back to 15. A project on PostgreSQL 14
 20 without migrating the database first, and the matrix now refuses that pairing instead of letting
 it through.
 
-> **Create it from the terminal.** The GUI's Setup form still stops at Odoo 19, so use
-> `rkd init --profile odoo20-ce` and then manage the project from the GUI as usual.
+> From the terminal it is `rkd init --profile odoo20-ce`; since 3.24 the GUI's wizard offers it too.
 
 >>> [The full compatibility matrix](command.md#golden-paths-rkd-profiles)
 
@@ -338,7 +391,8 @@ screen has a field to paste into, for when you reach `http://localhost:8070` wit
 
 ### 🖥️ A GUI that says where you are, in your language
 
-![The Rocketdoo GUI](../img/gui-dashboard-en.png)
+> 3.24 redesigned it again: the navigation described here is the one from back then. The theme, the
+> contrast and the languages are unchanged.
 
 The interface was rebuilt around what changes while you work:
 
@@ -352,7 +406,7 @@ The interface was rebuilt around what changes while you work:
 - **Spanish and English**, switchable from the top bar. What the GUI only relays — Docker logs,
   addon names, container names, raw `docker compose ps` status — is left untouched in both.
 
->>> [The ten screens, with screenshots](gui.md)
+>>> [Today's GUI, with screenshots](gui.md)
 
 ### ⚙️ CI for your project (`rkd ci`)
 
@@ -458,13 +512,14 @@ rkd gui
 The GUI opens in your browser at the URL `rkd gui` prints — since 3.4 that URL carries a session
 token — and provides:
 
-- **Dashboard** — project overview with container status, Odoo version, PostgreSQL version, and quick access links.
+- **Home** — all your projects with their state, and a wizard to create a new one.
+- **Summary** — each project's services, deploys and quick access links.
 - **Container controls** — start, stop, restart, build, pull, and remove containers without typing Docker commands.
 - **Live log viewer** — real-time streaming logs from any container.
 - **Mail (Mailpit)** — enable/disable the email testing service directly from the interface.
 - **Modules** — list and manage Odoo add-on modules.
 - **Deploy** — run deployment operations from the GUI.
-- **Instance** — manage VPS deployment targets.
+- **Instances** — create and deploy the stage and prod environments on a VPS, check their health and logs, and back them up.
 - **Pack / Unpack** — share or restore full development environments.
 - **Gitman** — manage third-party repository dependencies.
 - **Traefik** — configure the reverse proxy integration.
