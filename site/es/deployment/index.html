@@ -619,6 +619,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#varios-destinos-staging-y-produccion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Varios destinos: staging y producción
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#que-hace-un-despliegue-ahora-paso-a-paso" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -867,6 +878,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#varios-destinos-staging-y-produccion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Varios destinos: staging y producción
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#que-hace-un-despliegue-ahora-paso-a-paso" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1023,7 +1045,7 @@ framework por defecto buscara los modulos en dicho directorio.</p>
 </blockquote>
 <hr />
 <h2 id="comandos-para-los-despliegues">Comandos para los Despliegues:</h2>
-<p>Cinco de los siete subcomandos existen también como alias de nivel raíz, que es lo que lista <code>rkd --help</code>:</p>
+<p>Cinco de los ocho subcomandos existen también como alias de nivel raíz, que es lo que lista <code>rkd --help</code>:</p>
 <table>
 <thead>
 <tr>
@@ -1036,7 +1058,12 @@ framework por defecto buscara los modulos en dicho directorio.</p>
 <tr>
 <td><code>rkd deploy init [-f/--force]</code></td>
 <td><code>rkd deploy-init</code></td>
-<td>Crear <code>.rkd/deploy.yaml</code> con el asistente</td>
+<td>Agregar destinos a <code>.rkd/deploy.yaml</code> con el asistente</td>
+</tr>
+<tr>
+<td><code>rkd deploy remove -t NOMBRE [-y/--yes]</code></td>
+<td>—</td>
+<td>Quitar un destino y su contraseña guardada</td>
 </tr>
 <tr>
 <td><code>rkd deploy config [-e/--edit]</code></td>
@@ -1082,33 +1109,52 @@ framework por defecto buscara los modulos en dicho directorio.</p>
 <ul>
 <li>Comando para dar comienzo a nuestra configuracion para realizar despliegues</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>rkd deploy list-modules
+<h3 id="varios-destinos-staging-y-produccion">Varios destinos: staging y producción</h3>
+<blockquote>
+<p><strong>Nuevo en la 3.25.</strong> <code>rkd deploy init</code> <strong>agrega</strong> destinos, ya no ofrece sobrescribir el archivo.
+Volver a correrlo con <code>production</code> ya configurado te muestra lo que hay, propone <code>staging</code> y deja
+<code>production</code> como estaba.</p>
+</blockquote>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>rkd deploy init                          # agregar otro destino
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>rkd deploy run -t staging -m mi_modulo   # probar ahí
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>rkd deploy run -t production -m mi_modulo
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>rkd deploy remove -t staging             # quitarlo
+</span></code></pre></div>
+<ul>
+<li>Si escribís un nombre que ya existe, pregunta <code>Reconfigure it?</code>, y por defecto es no.</li>
+<li>Los nombres aceptan letras, números, <code>-</code> y <code>_</code>.</li>
+<li><code>rkd deploy init --force</code> empieza de cero: <strong>descarta todos los destinos anteriores</strong>.</li>
+<li><code>remove</code> no toca el servidor ni el historial, y se niega a quitar el único destino que queda.</li>
+<li>El archivo se reescribe entero, así que los comentarios que hayas puesto a mano se pierden.</li>
+</ul>
+<p>Lo mismo está en la pestaña <a href="../gui/#despliegue">Despliegue</a> de la GUI, para destinos VPS con clave SSH.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>rkd deploy list-modules
 </span></code></pre></div>
 <p><img alt="rkd deploy list-modules" src="../../img/term-deploy-list.svg" /></p>
 <ul>
 <li>Comando para listar los modulos preparados para lanzar el despliegue</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>rkd deploy config
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>rkd deploy config
 </span></code></pre></div>
 <ul>
 <li>Comando para verificar de manera completa nuestros targets definidos para despliegues</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>rkd deploy run
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>rkd deploy run
 </span></code></pre></div>
 <ul>
 <li>Comando para ejecutar el despliegue</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>rkd deploy run --target
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>rkd deploy run --target
 </span></code></pre></div>
 <ul>
 <li>Nos permite determinar el target configurado para el despliegue</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>rkd deploy run --target &lt;test&gt; --module &lt;my_module&gt;
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>rkd deploy run --target &lt;test&gt; --module &lt;my_module&gt;
 </span></code></pre></div>
 <ul>
 <li>Este comando nos permite determinar de manera mas enfatica que modulo deseamos desplegar</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>rkd deploy validate
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>rkd deploy validate
 </span></code></pre></div>
 <ul>
 <li>Permite validar nuestros modulos antes de un despliegue</li>
@@ -1130,6 +1176,9 @@ módulos</strong> fallaban en cada llamada — el primero por un método que no 
 ancho que informaba éxito igual, y el segundo mostrando una tarjeta vacía de <em>Validation errors</em>
 para todo proyecto. Los dos pasan ahora por el mismo punto de entrada que la CLI. En 3.14.2 y
 anteriores, desplegá desde la terminal.</p>
+<p><strong><code>rkd deploy run</code> avisa con su código de salida (3.23).</strong> Sale con <strong>1</strong> si el despliegue falla o si
+respondés que no a la confirmación, con <strong>130</strong> si lo cortás con <code>Ctrl-C</code> durante el despliegue, y con 0 sólo si terminó
+bien. Antes salía siempre con 0: si lo usás en un script, ahora un fallo lo va a frenar.</p>
 </blockquote>
 <hr />
 <h3 id="que-hace-un-despliegue-ahora-paso-a-paso">Qué hace un despliegue ahora, paso a paso</h3>
@@ -1141,12 +1190,12 @@ backup copiaba los módulos desde tu fuente local, así que revertir volvía a s
 código que acababa de fallar.</p>
 </blockquote>
 <p>Una corrida pasa ahora por seis pasos, en este orden:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Validating configuration...
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Validating modules...
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Checking connectivity...
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Creating backup...
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>Deploying modules...
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Executing post-deploy actions...
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Validating configuration...
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Validating modules...
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Checking connectivity...
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Creating backup...
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Deploying modules...
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>Executing post-deploy actions...
 </span></code></pre></div>
 <p>Que falle cualquiera de los primeros tres corta el despliegue sin tocar el servidor; el backup es
 el primer paso que escribe ahí, y lo único que escribe es la copia que está tomando. Que falle
@@ -1187,13 +1236,13 @@ Ahora se excluye cualquier <code>*.env</code>; el <code>*.env.example</code> sig
 </blockquote>
 <h3 id="que-se-desplego">Qué se desplegó</h3>
 <blockquote>
-<p><strong>Nuevo en la 3.22.</strong> Cada despliegue real —de módulos, de instancias y de importaciones de base,
+<p><strong>Nuevo en la 3.22.</strong> Cada despliegue real —de módulos, de instancias, de importaciones de base y, desde la 3.26, de respaldos y restauraciones,
 desde la CLI o desde la GUI— agrega una línea a <code>.rkd/history.jsonl</code>, y <code>rkd deploy history</code> la
 lee de vuelta.</p>
 </blockquote>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>rkd deploy history                 # los últimos 20, lo más reciente primero
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>rkd deploy history -n 0            # todos
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>rkd deploy history -t production   # un destino o entorno
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rkd deploy history                 # los últimos 20, lo más reciente primero
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>rkd deploy history -n 0            # todos
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>rkd deploy history -t production   # un destino o entorno
 </span></code></pre></div>
 <p><img alt="rkd deploy history" src="../../img/term-deploy-history.svg" /></p>
 <p>Una simulación no registra nada, y responder <em>no</em> a la confirmación tampoco: eso vuelve antes de
@@ -1211,14 +1260,14 @@ hosts.</p>
 para poder ejecutar un despligue en una instancia en Odoo SH. Por esto es clave tambien, en el momento de haber creado el ambiente de desarrollo, elegir
 la opcion de gestionar repositorios privados; ya que esto le listara sus llaves ssh conectados con su repositorio en Github.</p>
 <p>En esta y en todas las ocaciones de despliegue usaremos el comando:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rkd deploy init
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>rkd deploy init
 </span></code></pre></div>
 <p>Este comando nos dara inicio a la configuracion de nuestro depspliegue, siguiendo paso a paso los parametros necesarios para poder luego correr el 
 despliegue de nuestra aplicacion.</p>
 <p><img alt="deploy-init" src="../../img/deploy-init.png" /></p>
 <p>Revisemos los pasos uno a uno: </p>
 <ul>
-<li>Para esta ocasion nos informa que ya tenemos un despliegue configurado y nos indica si queremos sobre escribirlo.</li>
+<li>Si ya tenemos destinos configurados los lista y los conserva: desde la 3.25 el asistente agrega, no sobrescribe. (Las capturas de esta sección son de una versión anterior, que ofrecía sobrescribir.)</li>
 <li>Luego nos indica si deseamos que autodetecte el o los modulos para desplegar. En el caso de tener mas de un modulo en el directorio <em>addons/</em>
 es recomendable seleccionar "n" para "No" y luego pasar con el comando <strong>--module <my_module></strong></li>
 <li>Luego nos solicita el directorio donde se aloja el modulo, y por defecto nos indica <em>addons</em>, por ende escribimos <strong>addons</strong>.</li>
@@ -1272,13 +1321,13 @@ el mismo nos listara todos los targets creados.</p>
 </blockquote>
 <p><img alt="deploy-view-config" src="../../img/deploy-view-config.png" /></p>
 <h2 id="ejecutando-un-despliegue-en-odoo-sh">Ejecutando un despliegue en ODOO SH</h2>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>rkd deploy run --help
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>rkd deploy run --help
 </span></code></pre></div>
 <p><img alt="deploy-run-help" src="../../img/deploy-run-help.png" /></p>
 <ul>
 <li>Este comando nos muestra las opciones y banderas para lanzar el despliegue, recomendable determinar el target y el modulo cuando gestionemos mas de uno.</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>rkd deploy run --target &quot;my target&quot;
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>rkd deploy run --target &quot;my target&quot;
 </span></code></pre></div>
 <p><img alt="deploy-first-run" src="../../img/deploy-first-run.png" /></p>
 <p><img alt="deploy-run-view" src="../../img/deploy-run-view.png" /></p>

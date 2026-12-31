@@ -36,11 +36,12 @@ framework por defecto buscara los modulos en dicho directorio.
 
 ## Comandos para los Despliegues:
 
-Cinco de los siete subcomandos existen también como alias de nivel raíz, que es lo que lista `rkd --help`:
+Cinco de los ocho subcomandos existen también como alias de nivel raíz, que es lo que lista `rkd --help`:
 
 | Subcomando | Alias | Qué hace |
 |---|---|---|
-| `rkd deploy init [-f/--force]` | `rkd deploy-init` | Crear `.rkd/deploy.yaml` con el asistente |
+| `rkd deploy init [-f/--force]` | `rkd deploy-init` | Agregar destinos a `.rkd/deploy.yaml` con el asistente |
+| `rkd deploy remove -t NOMBRE [-y/--yes]` | — | Quitar un destino y su contraseña guardada |
 | `rkd deploy config [-e/--edit]` | `rkd deploy-config` | Ver la configuración, o abrirla en tu editor |
 | `rkd deploy targets` | — | Listar los destinos configurados con su estado |
 | `rkd deploy list-modules [-p RUTA] [-a/--all]` | `rkd deploy-list` | Listar los módulos que hay bajo `addons/` |
@@ -63,6 +64,27 @@ rkd deploy init
 ~~~
 
 * Comando para dar comienzo a nuestra configuracion para realizar despliegues
+
+### Varios destinos: staging y producción
+
+> **Nuevo en la 3.25.** `rkd deploy init` **agrega** destinos, ya no ofrece sobrescribir el archivo.
+> Volver a correrlo con `production` ya configurado te muestra lo que hay, propone `staging` y deja
+> `production` como estaba.
+
+~~~
+rkd deploy init                          # agregar otro destino
+rkd deploy run -t staging -m mi_modulo   # probar ahí
+rkd deploy run -t production -m mi_modulo
+rkd deploy remove -t staging             # quitarlo
+~~~
+
+- Si escribís un nombre que ya existe, pregunta `Reconfigure it?`, y por defecto es no.
+- Los nombres aceptan letras, números, `-` y `_`.
+- `rkd deploy init --force` empieza de cero: **descarta todos los destinos anteriores**.
+- `remove` no toca el servidor ni el historial, y se niega a quitar el único destino que queda.
+- El archivo se reescribe entero, así que los comentarios que hayas puesto a mano se pierden.
+
+Lo mismo está en la pestaña [Despliegue](gui.md#despliegue) de la GUI, para destinos VPS con clave SSH.
 
 ~~~
 rkd deploy list-modules
@@ -120,6 +142,10 @@ rkd deploy validate
 > ancho que informaba éxito igual, y el segundo mostrando una tarjeta vacía de *Validation errors*
 > para todo proyecto. Los dos pasan ahora por el mismo punto de entrada que la CLI. En 3.14.2 y
 > anteriores, desplegá desde la terminal.
+
+> **`rkd deploy run` avisa con su código de salida (3.23).** Sale con **1** si el despliegue falla o si
+> respondés que no a la confirmación, con **130** si lo cortás con `Ctrl-C` durante el despliegue, y con 0 sólo si terminó
+> bien. Antes salía siempre con 0: si lo usás en un script, ahora un fallo lo va a frenar.
 
 ---------------------------------
 
@@ -183,7 +209,7 @@ no sea absoluta, un `backup.path` que empiece con `~`, y un `keep_last` que no s
 
 ### Qué se desplegó
 
-> **Nuevo en la 3.22.** Cada despliegue real —de módulos, de instancias y de importaciones de base,
+> **Nuevo en la 3.22.** Cada despliegue real —de módulos, de instancias, de importaciones de base y, desde la 3.26, de respaldos y restauraciones,
 > desde la CLI o desde la GUI— agrega una línea a `.rkd/history.jsonl`, y `rkd deploy history` la
 > lee de vuelta.
 
@@ -227,7 +253,7 @@ despliegue de nuestra aplicacion.
 
 Revisemos los pasos uno a uno: 
 
-* Para esta ocasion nos informa que ya tenemos un despliegue configurado y nos indica si queremos sobre escribirlo.
+* Si ya tenemos destinos configurados los lista y los conserva: desde la 3.25 el asistente agrega, no sobrescribe. (Las capturas de esta sección son de una versión anterior, que ofrecía sobrescribir.)
 * Luego nos indica si deseamos que autodetecte el o los modulos para desplegar. En el caso de tener mas de un modulo en el directorio *addons/*
 es recomendable seleccionar "n" para "No" y luego pasar con el comando **--module <my_module>**
 * Luego nos solicita el directorio donde se aloja el modulo, y por defecto nos indica *addons*, por ende escribimos **addons**.

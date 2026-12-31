@@ -1,6 +1,6 @@
 # ¡Bienvenido a RKD como ROCKETDOO!
 
-> **Versión 3.22** de ROCKETDOO — un historial de despliegues que podés leer, un `rkd status` que compara lo declarado contra lo que hay, y un despliegue que por fin valida, respalda y revierte de verdad — además de importar una base a un entorno desplegado, el `requirements.txt` del proyecto, un Gitman que llega a Odoo y Odoo 20.
+> **Versión 3.26** de ROCKETDOO — operá lo que desplegaste: salud, logs y respaldos de una instancia sin entrar por SSH — además de una GUI rediseñada con todos tus proyectos, despliegues a staging y producción en el mismo `deploy.yaml`, y Odoo 20.
 
 ![rocketdoo-welcome](../img/rkd-v3.png)
 
@@ -10,6 +10,60 @@ Rocketdoo es un framework desarrollado en Python que tiene como objetivo proporc
 
 Con Rocketdoo podrás desplegar, en simples pasos, uno o varios entornos para desarrollar en Odoo, en todas sus ediciones y versiones.  
 Te permitirá crear nuevos módulos o funcionalidades tanto para la edición Enterprise como para la edición Community.
+
+## Novedades de la 3.23 a la 3.26
+
+### 🩺 Salud, logs y respaldos de una instancia desplegada
+
+> **Nuevo en la 3.26.** Lo que pasa después del deploy, sin abrir una sesión SSH.
+
+~~~
+rkd instance health --env prod          # ¿anda? sale con 1 si no
+rkd instance logs --env prod -f         # qué está diciendo Odoo
+rkd instance backup create --env prod   # base y filestore, en el VPS
+rkd instance status --remote            # todos los entornos de un vistazo
+~~~
+
+![rkd instance health](../img/term-instance-health.svg)
+
+`rkd instance import-db --backup` respalda la base que se va a reemplazar, y si la importación
+falla te imprime el comando para volver atrás. Salud, logs y respaldo están también en la GUI.
+
+> **Si importás bases hacia `stage`, actualizá.** En versiones anteriores, un corte en el momento
+> justo podía dejar staging levantado con los datos de producción sin neutralizar — sus correos y
+> acciones programadas activos.
+
+>>> [Salud y logs](command.md#salud-y-logs-de-una-instancia) · [Respaldar y restaurar](command.md#respaldar-y-restaurar)
+
+### 🎯 Desplegar módulos a staging y a producción
+
+> **Nuevo en la 3.25.** `rkd deploy init` agrega destinos en vez de sobrescribir el archivo, y `rkd
+> deploy remove` los quita. También desde la pestaña **Despliegue** de la GUI.
+
+>>> [Varios destinos](deployment.md#varios-destinos-staging-y-produccion)
+
+### 🖥️ Una GUI para todos tus proyectos
+
+> **Rediseñada en la 3.24.** Una tarjeta por entorno con su estado, un asistente para crear uno nuevo
+> —hasta Odoo 20— y cada proyecto en su vista, con nueve pestañas.
+
+![Inicio de la GUI, con una tarjeta por proyecto](../img/gui-projects-es.png)
+
+Los despliegues corren con la salida en vivo, hay un historial con filtros, y la ayuda se genera desde
+la propia CLI. Cerrar una terminal o el navegador ya no corta lo que estaba corriendo.
+
+>>> [El recorrido completo, con capturas](gui.md)
+
+### 🚦 `rkd deploy run` falla cuando falla
+
+> **Cambio de comportamiento en la 3.23.** Sale con 1 si el despliegue falla y con 130 si lo cancelás;
+> antes salía siempre con 0. Si lo llamás desde un script, un fallo ahora lo va a detener.
+
+### 🦋 La cadena de comandos ocultos sigue
+
+`rkd snoopy` ya no es el final: la pista lleva a dos más, el último dedicado a Grace Hopper.
+
+---
 
 ## Novedades de la 3.19 a la 3.22
 
@@ -159,7 +213,7 @@ directamente bajo la raíz de Gitman se ve exactamente igual que un resto viejo.
 > **Nuevo en la 3.17.** El único botón de build del Panel corría un `docker compose build` pelado e
 > informaba `build completed` mientras Odoo seguía sirviendo la imagen anterior.
 
-![El Panel, con Construir y Reconstruir uno al lado del otro](../img/gui-dashboard-es.png)
+*(En la GUI rediseñada de la 3.24 quedó sólo **Reconstruir**, en la cabecera del proyecto.)*
 
 **Construir** construye la imagen; **Reconstruir** la construye y recrea los contenedores, que es lo
 que hace `rkd build --rebuild`. Los dos muestran su salida en vivo ahora, una actualización de módulo
@@ -294,9 +348,8 @@ superior**, contra 13 de Odoo 19 y 12 desde la 15 en adelante. Un proyecto en Po
 pasar a Odoo 20 sin migrar la base antes, y la matriz ahora rechaza esa combinación en vez de dejarla
 pasar.
 
-> **Crealo desde la terminal.** El formulario de Configuración de la GUI todavía llega hasta Odoo 19,
-> así que usá `rkd init --profile odoo20-ce` y después administrá el proyecto desde la GUI como
-> siempre.
+> Desde la terminal es `rkd init --profile odoo20-ce`; desde la 3.24 también lo ofrece el asistente de
+> la GUI.
 
 >>> [La matriz de compatibilidad completa](command.md#golden-paths-rkd-profiles)
 
@@ -347,7 +400,8 @@ del token tiene un campo para pegar, para cuando llegás a `http://localhost:807
 
 ### 🖥️ Una GUI que dice dónde estás, en tu idioma
 
-![La GUI de Rocketdoo](../img/gui-dashboard-es.png)
+> La 3.24 volvió a rediseñarla: la navegación que se describe acá es la de entonces. El tema, el
+> contraste y los idiomas siguen igual.
 
 La interfaz se rediseñó alrededor de lo que cambia mientras trabajás:
 
@@ -362,7 +416,7 @@ La interfaz se rediseñó alrededor de lo que cambia mientras trabajás:
   Docker, nombres de addons, nombres de contenedor, el estado crudo de `docker compose ps` — queda
   intacto en los dos.
 
->>> [Las diez pantallas, con capturas](gui.md)
+>>> [La GUI actual, con capturas](gui.md)
 
 ### ⚙️ CI para tu proyecto (`rkd ci`)
 
@@ -471,13 +525,14 @@ rkd gui
 La GUI se abre en tu navegador en la URL que imprime `rkd gui` — desde la 3.4 esa URL lleva un
 token de sesión — y ofrece:
 
-- **Dashboard** — resumen del proyecto con estado de contenedores, versión de Odoo, PostgreSQL y accesos rápidos.
+- **Inicio** — todos tus proyectos, con su estado, y un asistente para crear uno nuevo.
+- **Resumen** — servicios, despliegues y accesos rápidos de cada proyecto.
 - **Control de contenedores** — iniciar, detener, reiniciar, construir, descargar y eliminar contenedores sin escribir comandos Docker.
 - **Visor de logs en vivo** — streaming en tiempo real de los logs de cualquier contenedor.
 - **Mail (Mailpit)** — activar/desactivar el servicio de pruebas de email desde la interfaz.
 - **Módulos** — listar y gestionar módulos add-on de Odoo.
 - **Deploy** — ejecutar operaciones de despliegue desde la GUI.
-- **Instance** — gestionar los destinos de despliegue en VPS.
+- **Instancias** — crear y desplegar los entornos stage y prod en un VPS, ver su salud y sus logs, y respaldarlos.
 - **Pack / Unpack** — compartir o restaurar entornos completos de desarrollo.
 - **Gitman** — gestionar dependencias de repositorios de terceros.
 - **Traefik** — configurar la integración del reverse proxy.
