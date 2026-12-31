@@ -33,7 +33,7 @@ rocketdoo --version
 ~~~~
 
 
-> VERSION ACTUAL "3.22.0"
+> VERSION ACTUAL "3.26.0"
 
 ### Paso 5:
 

@@ -360,7 +360,7 @@ rkd del -i --dry-run
 gitman update
 ~~~
 
-### One command that is not in `--help`
+### Commands that are not in `--help`
 
 > **New in 3.10.** The epilogue of `rkd --help` ends with a line about a rocket still on the pad.
 > It is a hint.
@@ -386,6 +386,16 @@ matter — the burn that brought the crew home was timed by hand on a wristwatch
 animation is skipped without a TTY, with `TERM` set to `dumb` or `unknown`, or where the terminal
 cannot print braille — and it needs more room: **40×17**, against `launch`'s 25×13. The text is
 printed either way.
+
+**Since 3.23 the chain goes on**, with two more:
+
+~~~
+rkd server-down     # an old sysadmin joke, and a truth about backups
+rkd amazing-grace   # a tribute to Grace Hopper
+~~~
+
+Both behave like the earlier ones: the animation needs a terminal that can print braille, of
+**60×22** and **60×24**, and the text — in Spanish — comes out either way.
 
 ---
 
@@ -1013,6 +1023,73 @@ rkd instance status
 
 ![rkd instance status](../img/term-instance-status.svg)
 
+> **Two new pre-flight warnings (3.26).** `admin password`, when the master password of `prod` is
+> weak, and `config format`, when `.rkd/instance.yaml` has the old shape that Rocketdoo 4.0 will not
+> read: reconfiguring one environment with `rkd instance init` rewrites the whole file. Neither stops
+> the deploy.
+
+### Health and logs of an instance
+
+> **New in 3.26.** Find out whether what you deployed still works, without opening an SSH session.
+
+~~~
+rkd instance health --env prod
+~~~
+
+![rkd instance health](../img/term-instance-health.svg)
+
+It is a single SSH session that **only reads**. It checks that Odoo and PostgreSQL are running, that
+the login page answers, that the database is initialised, the free disk space and, on Docker, that the
+domain responds. Whatever breaks the service exits with **1**; warnings alone — low disk, a domain that
+does not answer — exit 0. It works as is in a cron job or a script.
+
+The logs, from your terminal:
+
+~~~
+rkd instance logs --env prod                     # Odoo's last 100 lines
+rkd instance logs --env prod -n 500 -f           # 500 lines and follow; Ctrl-C to stop
+rkd instance logs --env prod --service db        # PostgreSQL's
+~~~
+
+And every environment at a glance:
+
+~~~
+rkd instance status --remote
+~~~
+
+![rkd instance status --remote](../img/term-instance-status-remote.svg)
+
+On top of the configuration it adds the health of each one, the last deploy, the commit that was
+deployed and whether it matches your `HEAD`. It exits 1 when any environment has problems or does not
+answer. The last deploy and the commit come from the history **on your machine**: what somebody else
+deployed is not in there.
+
+### Backing up and restoring
+
+> **New in 3.26.** The database and filestore of a deployed environment, saved on its own VPS.
+
+~~~
+rkd instance backup create --env prod
+rkd instance backup list --env prod
+rkd instance backup restore --env prod                              # the newest one
+rkd instance backup restore --env prod --backup 20261230T220935Z    # a specific one
+~~~
+
+![rkd instance backup list](../img/term-instance-backup-list.svg)
+
+- **`create`** runs while Odoo is up and keeps the 3 newest; `--keep N` changes how many. The older
+  ones are deleted only once the new one has finished well.
+- **`restore`** replaces the database and filestore **exactly as they were**: it neutralizes nothing,
+  not even on `stage`, and does not delete the backup. Odoo is stopped during the restore and started
+  again. On `prod` you have to type `prod`; `-y` skips the confirmation.
+
+Backups and restores are recorded in [`rkd deploy
+history`](deployment.md#what-has-been-deployed).
+
+> **A backup on the same server does not save you from losing the server.** It is there to undo an
+> import or a mistake, not as your safekeeping copy. They live under `~/.rkd/instance_backups/` of the
+> SSH user: copy the ones you care about somewhere else.
+
 ### Importing a database into an environment
 
 > **New in 3.18.** `rkd instance import-db` replaces the database and filestore of a deployed
@@ -1029,6 +1106,7 @@ rkd instance import-db --env stage --file dump.sql --dry-run
 | `-e, --env [stage\|prod]` | **Required.** The environment that *receives* the database. |
 | `--from-env [stage\|prod]` | Copy from another environment on the same server. |
 | `--file FILE` | Restore from an Odoo database zip, a `pg_dump` custom dump or a `.sql` file. |
+| `--backup` | *(3.26)* Back up the database about to be replaced first. Older backups are not deleted. |
 | `--dry-run` | Run the pre-flight and describe what would happen, changing nothing. |
 | `-y, --yes` | Skip the confirmation prompt. |
 
@@ -1039,7 +1117,7 @@ name an environment other than `--env`.
 replaced, and Odoo there is stopped for the restore and started again afterwards.
 
 > **The users and passwords become the source's.** Importing prod onto stage means signing in to
-> stage with prod's credentials — the old database is not kept anywhere.
+> stage with prod's credentials. The old database is kept only if you passed `--backup`.
 
 > **Confirmation is proportional to what you are about to overwrite.** On `stage` the prompt defaults
 > to no. On `prod` you have to type `prod` literally, under a warning that the data of production
@@ -1053,10 +1131,19 @@ The destination is neutralized exactly as a seeded one is, and by the same rule 
 `stage`** switches off crons, mail servers, fetchmail and payment providers and clears the Enterprise
 subscription code; an import into `prod` leaves all of that running.
 
-> **There is no backup and no rollback.** The destination database is dropped before the new one is
-> restored, so it is gone the moment the import starts — nothing keeps a copy. If the restore fails
-> halfway, Rocketdoo drops the half-restored database and starts Odoo again, which leaves the
-> environment running with no database at all until you import something that works.
+> **Pass `--backup` if you care about the destination database (3.26).** The destination database is
+> dropped before the new one is restored. With `--backup` it is saved first and the backup id is
+> printed, which is what `rkd instance backup restore --env stage --backup <id>` needs to go back; if
+> the import fails, Rocketdoo prints that command ready to run. **Without `--backup` no copy is kept.**
+> If the restore fails halfway, the half-restored database is dropped and the environment is left without
+> one until you restore the backup or import something that works.
+
+> **If you import into `stage` with a version before 3.26, upgrade.** Losing the SSH connection — or
+> PostgreSQL — at the wrong moment could leave Odoo running on the freshly restored database **without
+> neutralizing it**: stage with production's data and its scheduled actions and mail servers active.
+> Since 3.26 the restore, once started, does not depend on the connection, and Odoo never starts
+> again on a half-prepared database: if it cannot be dropped, the command says so and leaves Odoo
+> stopped.
 
 > **Only import files you trust.** With `--file`, the SQL inside is restored with high privileges —
 > as the PostgreSQL superuser on the Docker path, as `postgres` on the native one. A legitimate
@@ -1149,7 +1236,7 @@ installing a proxy there is a decision you make once, explicitly.
 
 ## 🖥️ Graphical User Interface (`rkd gui`)
 
-Launch the Rocketdoo web GUI in your browser. Provides full container management, live logs, mail, deploy, and more — all without typing commands.
+Launch the Rocketdoo web GUI in your browser: all your environments on one screen and, inside each, containers, modules, instances, deploys and their history — without typing commands.
 
 * Start the GUI on the default port (8070):
 
